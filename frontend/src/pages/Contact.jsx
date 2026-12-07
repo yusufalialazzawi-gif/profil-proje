@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { Send, Mail, Phone, MessageCircle, Github, Linkedin, Instagram, CheckCircle } from 'lucide-react';
+import { Send, Mail, MessageCircle, Github, Linkedin, Instagram, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { LanguageContext } from '../contexts/LanguageContext';
 import API from '../services/api';
+import { pickLang } from '../utils/i18n';
 
 export default function Contact() {
   const { language } = useContext(LanguageContext);
@@ -23,7 +24,14 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email || !message) {
-      setErrorMsg('Please fill in all required fields.');
+      setErrorMsg(
+        pickLang(
+          language,
+          'يرجى تعبئة جميع الحقول المطلوبة.',
+          'Please fill in all required fields.',
+          'Lütfen tüm zorunlu alanları doldurun.'
+        )
+      );
       return;
     }
 
@@ -34,8 +42,15 @@ export default function Contact() {
       await API.post('/meta/contact', { name, email, phone, message });
       setSubmitted(true);
       confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-    } catch (err) {
-      setErrorMsg('Failed to send message.');
+    } catch {
+      setErrorMsg(
+        pickLang(
+          language,
+          'تعذّر إرسال الرسالة، يرجى المحاولة مرة أخرى.',
+          'Failed to send message. Please try again.',
+          'Mesaj gönderilemedi, lütfen tekrar deneyin.'
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -44,33 +59,34 @@ export default function Contact() {
   const socialChannels = [
     { name: 'WhatsApp', href: 'https://wa.me/1234567890', icon: MessageCircle, color: 'text-emerald-500' },
     { name: 'Telegram', href: 'https://t.me/sayif_dev', icon: Send, color: 'text-sky-500' },
-    { name: 'GitHub', href: 'https://github.com/sayif', icon: Github, color: 'text-purple-500' },
+    { name: 'GitHub', href: 'https://github.com/sayif', icon: Github, color: 'text-indigo-500' },
     { name: 'LinkedIn', href: 'https://linkedin.com/in/sayif', icon: Linkedin, color: 'text-blue-500' },
     { name: 'Instagram', href: 'https://instagram.com/sayif_dev', icon: Instagram, color: 'text-pink-500' },
     { name: 'Email', href: 'mailto:sayif@dev.com', icon: Mail, color: 'text-amber-500' },
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      <div className="text-center max-w-2xl mx-auto space-y-2">
-        <span className="text-xs font-bold text-primary uppercase tracking-wider">
-          {language === 'tr' ? 'İletişime Geçin' : 'Get in Touch'}
-        </span>
-        <h1 className="text-3xl font-extrabold text-text">
-          {language === 'tr' ? 'İletişim & Mesaj Gönder' : 'Contact Sayif'}
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+      <header className="border-b border-border pb-7 space-y-2 max-w-2xl">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-text tracking-tight">
+          {pickLang(language, 'تواصل معي', 'Get in Touch', 'İletişime Geçin')}
         </h1>
-        <p className="text-xs text-textSecondary">
-          {language === 'tr'
-            ? 'Sorularınız, proje fikirleriniz veya danışmanlık talepleriniz için bana doğrudan ulaşabilirsiniz.'
-            : 'Have a question or project proposal? Send a message below or connect via social channels.'}
+        <p className="text-sm sm:text-base text-textSecondary leading-relaxed">
+          {pickLang(
+            language,
+            'لديك مشروع جديد أو استفسار تقني؟ أرسل رسالة مباشرة أو تواصل عبر قنواتي الرسمية.',
+            'Have a project proposal or technical question? Send a direct message or reach out via social channels.',
+            'Yeni bir proje fikriniz veya sorunuz mu var? Doğrudan mesaj gönderin veya sosyal kanallardan ulaşın.'
+          )}
         </p>
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
         {/* Quick Social Channels */}
         <div className="lg:col-span-5 space-y-4">
-          <h3 className="font-bold text-text text-base">Quick Contact Links</h3>
+          <h2 className="font-bold text-text text-base">
+            {pickLang(language, 'قنوات التواصل المباشر', 'Direct Channels', 'Doğrudan İletişim Kanalları')}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
             {socialChannels.map((s) => {
               const IconComp = s.icon;
@@ -80,14 +96,23 @@ export default function Contact() {
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-4 rounded-2xl bg-card border border-border flex items-center space-x-3 hover:border-primary transition-all duration-200 shadow-sm"
+                  className="p-4 rounded-2xl bg-surface border border-border flex items-center gap-3.5 hover:border-primary transition-all duration-200 shadow-sm"
                 >
-                  <div className={`w-10 h-10 rounded-xl bg-bg border border-border flex items-center justify-center ${s.color}`}>
+                  <div
+                    className={`w-10 h-10 rounded-xl bg-card border border-border flex items-center justify-center ${s.color}`}
+                  >
                     <IconComp className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-text text-xs">{s.name}</h4>
-                    <span className="text-[10px] text-textSecondary">Connect on {s.name}</span>
+                    <h3 className="font-bold text-text text-xs sm:text-sm">{s.name}</h3>
+                    <span className="text-[11px] text-textSecondary">
+                      {pickLang(
+                        language,
+                        `تواصل عبر ${s.name}`,
+                        `Connect on ${s.name}`,
+                        `${s.name} üzerinden ulaşın`
+                      )}
+                    </span>
                   </div>
                 </a>
               );
@@ -96,79 +121,101 @@ export default function Contact() {
         </div>
 
         {/* Form */}
-        <div className="lg:col-span-7 bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-xl">
-          <h3 className="font-bold text-text text-base mb-6">Send a Direct Message</h3>
+        <div className="lg:col-span-7 bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-lg">
+          <h2 className="font-bold text-text text-base sm:text-lg mb-6">
+            {pickLang(language, 'إرسال رسالة مباشرة', 'Send a Direct Message', 'Doğrudan Mesaj Gönder')}
+          </h2>
 
           {submitted ? (
             <div className="text-center py-10 space-y-3">
               <CheckCircle className="w-14 h-14 text-emerald-500 mx-auto" />
-              <h4 className="font-bold text-text text-lg">Message Sent!</h4>
-              <p className="text-xs text-textSecondary">Thank you {name}! Your message has been dispatched. Sayif will get back to you shortly.</p>
+              <h3 className="font-bold text-text text-lg">
+                {pickLang(language, 'تم إرسال رسالتك بنجاح!', 'Message Sent!', 'Mesajınız Gönderildi!')}
+              </h3>
+              <p className="text-xs sm:text-sm text-textSecondary max-w-md mx-auto">
+                {pickLang(
+                  language,
+                  `شكراً لك ${name}، تم استلام رسالتك وسأرد عليك في أقرب وقت ممكن.`,
+                  `Thank you ${name}! Your message has been received and I will reply shortly.`,
+                  `Teşekkürler ${name}! Mesajınız alındı, en kısa sürede dönüş yapacağım.`
+                )}
+              </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-red-500/10 text-red-500 font-medium">
+                <div className="p-3 rounded-xl bg-rose-500/10 text-rose-500 font-medium">
                   {errorMsg}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-textSecondary mb-1">Your Name *</label>
+                  <label className="block font-semibold text-textSecondary mb-1.5">
+                    {pickLang(language, 'الاسم الكامل *', 'Your Name *', 'Adınız Soyadınız *')}
+                  </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-bg border border-border rounded-xl p-3 text-text"
+                    className="w-full bg-bg border border-border rounded-xl p-3 text-text focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-textSecondary mb-1">Email Address *</label>
+                  <label className="block font-semibold text-textSecondary mb-1.5">
+                    {pickLang(language, 'البريد الإلكتروني *', 'Email Address *', 'E-posta Adresi *')}
+                  </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-bg border border-border rounded-xl p-3 text-text"
+                    className="w-full bg-bg border border-border rounded-xl p-3 text-text focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-textSecondary mb-1">Phone Number (Optional)</label>
+                <label className="block font-semibold text-textSecondary mb-1.5">
+                  {pickLang(language, 'رقم الهاتف (اختياري)', 'Phone Number (Optional)', 'Telefon Numarası (İsteğe Bağlı)')}
+                </label>
                 <input
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-bg border border-border rounded-xl p-3 text-text"
+                  className="w-full bg-bg border border-border rounded-xl p-3 text-text focus:outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-textSecondary mb-1">Your Message *</label>
+                <label className="block font-semibold text-textSecondary mb-1.5">
+                  {pickLang(language, 'نص الرسالة *', 'Your Message *', 'Mesajınız *')}
+                </label>
                 <textarea
                   rows={4}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full bg-bg border border-border rounded-xl p-3 text-text"
+                  className="w-full bg-bg border border-border rounded-xl p-3 text-text focus:outline-none focus:border-primary"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center justify-center space-x-2"
+                className="w-full min-h-[46px] py-3 rounded-xl bg-primary text-white font-bold text-sm hover:opacity-95 transition-opacity flex items-center justify-center gap-2 shadow-md shadow-primary/20"
               >
                 <Send className="w-4 h-4" />
-                <span>{loading ? 'Sending Message...' : 'Send Message'}</span>
+                <span>
+                  {loading
+                    ? pickLang(language, 'جاري الإرسال...', 'Sending...', 'Gönderiliyor...')
+                    : pickLang(language, 'إرسال الرسالة', 'Send Message', 'Mesajı Gönder')}
+                </span>
               </button>
             </form>
           )}
         </div>
-
       </div>
     </div>
   );

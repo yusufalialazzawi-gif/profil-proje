@@ -6,6 +6,7 @@ const { authorizeRoles } = require('../middleware/roleMiddleware');
 const upload = require('../config/multer');
 
 router.get('/public', videoController.getPublicVideos);
+router.post('/public/:id/view', videoController.incrementVideoView);
 
 router.get(
   '/admin',

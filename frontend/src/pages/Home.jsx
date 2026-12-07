@@ -6,9 +6,11 @@ import ProjectSlider from '../components/ProjectSlider';
 import VideoCard from '../components/VideoCard';
 import ServiceCard from '../components/ServiceCard';
 import AppointmentModal from '../components/AppointmentModal';
-import { ArrowRight, Code, Video, Layers, Star, Calendar, Sparkles } from 'lucide-react';
+import { ArrowRight, Star, Calendar } from 'lucide-react';
 import { LanguageContext } from '../contexts/LanguageContext';
 import API from '../services/api';
+import { fetchPortfolioVideos } from '../services/videoService';
+import { pickLang, translateSkillName } from '../utils/i18n';
 
 export default function Home() {
   const { language, t } = useContext(LanguageContext);
@@ -23,223 +25,235 @@ export default function Home() {
   useEffect(() => {
     API.post('/analytics/track', { path: '/' }).catch(() => {});
     API.get('/projects/public').then((res) => setProjects(res.data)).catch(() => {});
-    API.get('/videos/public?limit=3').then((res) => setVideos(res.data.slice(0, 3))).catch(() => {});
+    fetchPortfolioVideos()
+      .then(({ videos: list }) => setVideos(list.slice(0, 4)))
+      .catch(() => {});
     API.get('/services/public').then((res) => setServices(res.data)).catch(() => {});
     API.get('/meta/skills/public').then((res) => setSkills(res.data)).catch(() => {});
     API.get('/testimonials/public').then((res) => setTestimonials(res.data)).catch(() => {});
   }, []);
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="space-y-24 pb-20"
+      transition={{ duration: 0.4 }}
+      className="space-y-20 sm:space-y-24 pb-20"
     >
-      
-      {/* 1. Hero Section with Animated Counters */}
+      {/* 1. Hero Showcase with Portrait */}
       <HeroSection />
 
-      {/* 2. Offered Services Catalog */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10"
-        >
-          <div>
-            <span className="text-xs font-extrabold text-primary uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-accent" />
-              {language === 'tr' ? 'Neler Sunuyorum?' : 'What I Offer'}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-text mt-1 tracking-tight">
-              {language === 'tr' ? 'Hizmetler & Uzmanlıklar' : 'Services & Capabilities'}
+      {/* 2. Featured Video Reels Showcase */}
+      {videos.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+                {pickLang(
+                  language,
+                  'مختارات من معرض الفيديوهات',
+                  'Selected Video & Motion Works',
+                  'Seçkin Video & Hareketli Grafik Çalışmaları'
+                )}
+              </h2>
+              <p className="text-xs sm:text-sm text-textSecondary">
+                {pickLang(
+                  language,
+                  'أعمال أصلية بدقة 60 إطار/ثانية ومونتاج صوتي نقي بدون موسيقى.',
+                  'Original 60fps reels and explainers crafted without background music.',
+                  'Arka plan müziği olmadan 60fps olarak hazırlanmış özgün kurgular.'
+                )}
+              </p>
+            </div>
+            <Link
+              to="/videos"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline"
+            >
+              <span>
+                {pickLang(
+                  language,
+                  'عرض جميع الفيديوهات (16)',
+                  'View All 16 Videos',
+                  'Tüm Videoları Gör (16)'
+                )}
+              </span>
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+            {videos.map((v) => (
+              <VideoCard key={v.id} video={v} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Services & Appointment Booking */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+              {pickLang(
+                language,
+                'الخدمات والتخصصات',
+                'Services & Capabilities',
+                'Hizmetler & Uzmanlık Alanları'
+              )}
             </h2>
+            <p className="text-xs sm:text-sm text-textSecondary">
+              {pickLang(
+                language,
+                'حلول متكاملة في تطوير الويب، المونتاج الاحترافي، والعروض التقديمية.',
+                'End-to-end web engineering, clean video editing, and structured slide design.',
+                'Uçtan uca web geliştirme, temiz video kurgu ve profesyonel sunum tasarımı.'
+              )}
+            </p>
           </div>
           <button
+            type="button"
             onClick={() => setAppointmentModalOpen(true)}
-            className="mt-4 md:mt-0 px-5 py-2.5 rounded-xl bg-primary/10 text-primary border border-primary/20 text-xs font-bold hover:bg-primary hover:text-white transition-all flex items-center space-x-2 shadow-sm"
+            className="self-start md:self-auto px-5 py-2.5 rounded-xl bg-primary/10 text-primary border border-primary/25 text-xs sm:text-sm font-bold hover:bg-primary hover:text-white transition-all flex items-center gap-2 shadow-sm"
           >
             <Calendar className="w-4 h-4" />
-            <span>{language === 'tr' ? 'Randevu Al' : 'Book Appointment'}</span>
+            <span>{pickLang(language, 'احجز موعد استشارة', 'Book Appointment', 'Randevu Al')}</span>
           </button>
-        </motion.div>
+        </div>
 
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {services.map((s) => (
             <ServiceCard key={s.id} service={s} />
           ))}
-        </motion.div>
-      </section>
-
-      {/* 3. Dynamic Horizontal Sliding Projects Carousel */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex items-center justify-between mb-8"
-        >
-          <div>
-            <span className="text-xs font-extrabold text-primary uppercase tracking-wider">
-              {language === 'tr' ? 'Seçkin Portföy' : 'Selected Portfolio'}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-text mt-1 tracking-tight">
-              {language === 'tr' ? 'Öne Çıkan Projeler' : 'Featured Projects Showcase'}
-            </h2>
-          </div>
-          <Link
-            to="/projects"
-            className="text-xs font-extrabold text-primary hover:underline flex items-center space-x-1"
-          >
-            <span>{language === 'tr' ? 'Tüm Projeler' : 'View All Projects'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
-
-        {/* Project Slider Carousel */}
-        <ProjectSlider projects={projects} />
-      </section>
-
-      {/* 4. Featured Videos (No Music) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex items-center justify-between mb-10"
-        >
-          <div>
-            <span className="text-xs font-extrabold text-accent uppercase tracking-wider">
-              {language === 'tr' ? 'Müziksiz Kurgular' : 'Video Editing Without Music'}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-text mt-1 tracking-tight">
-              {language === 'tr' ? 'Öne Çıkan Videolar' : 'Featured Video Edits'}
-            </h2>
-          </div>
-          <Link
-            to="/videos"
-            className="text-xs font-extrabold text-accent hover:underline flex items-center space-x-1"
-          >
-            <span>{language === 'tr' ? 'Tüm Videolar' : 'View All Videos'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          {videos.map((v) => (
-            <VideoCard key={v.id} video={v} />
-          ))}
-        </motion.div>
-      </section>
-
-      {/* 5. Core Proficiencies Snapshot */}
-      <section className="bg-surface border-y border-border py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center max-w-2xl mx-auto mb-12"
-          >
-            <span className="text-xs font-extrabold text-primary uppercase tracking-wider">
-              {language === 'tr' ? 'Teknoloji & Araçlar' : 'Tech Stack & Skills'}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-text mt-1 tracking-tight">
-              {language === 'tr' ? 'Uzmanlık Alanlarım' : 'Core Skills'}
-            </h2>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {skills.slice(0, 6).map((skill) => (
-              <div key={skill.id} className="p-5 rounded-2xl bg-card border border-border space-y-3 shadow-sm hover:border-primary/50 transition-all">
-                <div className="flex justify-between items-center text-xs font-bold text-text">
-                  <span>{skill.name}</span>
-                  <span className="text-primary">{skill.proficiency}%</span>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-border overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-primary via-accent to-secondary rounded-full transition-all duration-1000"
-                    style={{ width: `${skill.proficiency}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </motion.div>
         </div>
       </section>
 
-      {/* 6. Testimonials */}
-      {testimonials.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center max-w-2xl mx-auto mb-12"
+      {/* 4. Featured Projects */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+            {pickLang(
+              language,
+              'أبرز المشاريع البرمجية والمرئية',
+              'Featured Projects',
+              'Öne Çıkan Projeler'
+            )}
+          </h2>
+          <Link
+            to="/projects"
+            className="text-xs sm:text-sm font-bold text-primary hover:underline flex items-center gap-1.5"
           >
-            <span className="text-xs font-extrabold text-primary uppercase tracking-wider">
-              {language === 'tr' ? 'Müşteri Memnuniyeti' : 'Client Feedback'}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-text mt-1 tracking-tight">
-              {language === 'tr' ? 'Referanslar & Değerlendirmeler' : 'Testimonials & Reviews'}
-            </h2>
-          </motion.div>
+            <span>{pickLang(language, 'كل المشاريع', 'All Projects', 'Tüm Projeler')}</span>
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+          </Link>
+        </div>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-          >
+        <ProjectSlider projects={projects} />
+      </section>
+
+      {/* 5. Core Skills Snapshot */}
+      {skills.length > 0 && (
+        <section className="bg-surface border-y border-border py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+                  {pickLang(
+                    language,
+                    'المهارات التقنية والأدوات',
+                    'Technical Skills & Stack',
+                    'Teknik Beceriler & Araçlar'
+                  )}
+                </h2>
+                <p className="text-xs sm:text-sm text-textSecondary">
+                  {pickLang(
+                    language,
+                    'التقنيات التي أعتمد عليها لبناء مشاريع موثوقة وسريعة.',
+                    'Core technologies I use to build reliable applications and media.',
+                    'Güvenilir uygulamalar ve medya içerikleri üretirken kullandığım teknolojiler.'
+                  )}
+                </p>
+              </div>
+              <Link
+                to="/skills"
+                className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1.5"
+              >
+                <span>{pickLang(language, 'عرض كل المهارات', 'All Skills', 'Tüm Yetenekler')}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {skills.slice(0, 6).map((skill) => (
+                <div
+                  key={skill.id}
+                  className="p-5 rounded-2xl bg-card border border-border space-y-3 shadow-sm hover:border-primary/40 transition-colors"
+                >
+                  <div className="flex justify-between items-center text-xs sm:text-sm font-bold text-text gap-2">
+                    <span>{translateSkillName(skill.name, language)}</span>
+                    <span className="text-primary tabular-nums">{skill.proficiency}%</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-border overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-700"
+                      style={{ width: `${skill.proficiency}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. Client Testimonials */}
+      {testimonials.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+              {pickLang(
+                language,
+                'آراء وتقييمات العملاء',
+                'Client Testimonials',
+                'Müşteri Yorumları'
+              )}
+            </h2>
+            <Link
+              to="/testimonials"
+              className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1.5"
+            >
+              <span>{pickLang(language, 'أضف تقييمك', 'All Reviews', 'Tüm Yorumlar')}</span>
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {testimonials.map((tItem) => (
-              <div key={tItem.id} className="p-6 rounded-2xl bg-card border border-border space-y-4 shadow-sm hover:border-primary/50 transition-all">
-                <div className="flex items-center space-x-1 text-amber-400">
+              <div
+                key={tItem.id}
+                className="p-6 rounded-2xl bg-surface border border-border space-y-4 shadow-sm hover:border-primary/40 transition-colors"
+              >
+                <div className="flex items-center gap-1 text-amber-400">
                   {Array.from({ length: tItem.rating }).map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-current" />
                   ))}
                 </div>
-                <p className="text-xs sm:text-sm text-textSecondary italic leading-relaxed">
-                  "{t(tItem, 'reviewEn', 'reviewTr')}"
+                <p className="text-sm text-textSecondary leading-relaxed">
+                  “{t(tItem, 'reviewEn', 'reviewTr', '', 'reviewAr')}”
                 </p>
-                <div className="flex items-center space-x-3 pt-2">
-                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
+                <div className="flex items-center gap-3 pt-2 border-t border-border/60">
+                  <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center font-bold text-primary">
                     {tItem.clientName.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-text">{tItem.clientName}</h4>
-                    <span className="text-[10px] text-textSecondary">{tItem.serviceName || tItem.clientTitle}</span>
+                    <h4 className="text-xs sm:text-sm font-bold text-text">{tItem.clientName}</h4>
+                    <span className="text-[11px] text-textSecondary">
+                      {tItem.serviceName || tItem.clientTitle}
+                    </span>
                   </div>
                 </div>
               </div>
             ))}
-          </motion.div>
+          </div>
         </section>
       )}
 

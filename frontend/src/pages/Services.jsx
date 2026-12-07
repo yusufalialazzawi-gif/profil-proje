@@ -2,6 +2,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import ServiceCard from '../components/ServiceCard';
 import { LanguageContext } from '../contexts/LanguageContext';
 import API from '../services/api';
+import { pickLang } from '../utils/i18n';
 
 export default function Services() {
   const { language } = useContext(LanguageContext);
@@ -13,20 +14,25 @@ export default function Services() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-      <div className="text-center max-w-2xl mx-auto space-y-2">
-        <span className="text-xs font-bold text-primary uppercase tracking-wider">
-          {language === 'tr' ? 'Hizmet Kataloğu' : 'Service Offerings'}
-        </span>
-        <h1 className="text-3xl font-extrabold text-text">
-          {language === 'tr' ? 'Profesyonel Çözümler' : 'Professional Services'}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+      <header className="border-b border-border pb-7 space-y-2 max-w-3xl">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-text tracking-tight">
+          {pickLang(
+            language,
+            'الخدمات والحلول الاحترافية',
+            'Professional Services',
+            'Profesyonel Hizmetler'
+          )}
         </h1>
-        <p className="text-xs sm:text-sm text-textSecondary">
-          {language === 'tr'
-            ? 'Web geliştirmeden müziksiz video kurgusuna ve okul sunumlarına kadar yüksek kaliteli hizmetler.'
-            : 'Tailored solutions in full-stack development, music-free video edits, and school presentations.'}
+        <p className="text-sm sm:text-base text-textSecondary leading-relaxed">
+          {pickLang(
+            language,
+            'من تطوير المواقع والتطبيقات المتكاملة إلى المونتاج والموشن جرافيك بدون موسيقى وتصميم العروض التقديمية.',
+            'Tailored solutions across full-stack web engineering, music-free 60fps video production, and structured presentations.',
+            'Full-stack web geliştirmeden 60fps müziksiz video kurgusuna ve profesyonel sunum tasarımına kadar uçtan uca çözümler.'
+          )}
         </p>
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {services.map((s) => (

@@ -47,8 +47,10 @@ model Project {
   id               String   @id @default(uuid())
   titleEn          String
   titleTr          String
+  titleAr          String?
   descriptionEn    String
   descriptionTr    String
+  descriptionAr    String?
   category         String   @default("Full-Stack") // Web, Full-Stack, Video, Presentation, Other
   featuredImage    String
   additionalImages String   @default("[]") // JSON string array
@@ -68,12 +70,24 @@ model Video {
   id             String   @id @default(uuid())
   titleEn        String
   titleTr        String
+  titleAr        String?
   descriptionEn  String
   descriptionTr  String
+  descriptionAr  String?
   classification String   @default("short") // short, long
+  category       String   @default("Motion Graphics")
+  subCategory    String?
   videoUrl       String
   thumbnailUrl   String?
   externalUrl    String?
+  duration       Int      @default(0) // seconds
+  views          Int      @default(0)
+  isFeatured     Boolean  @default(false)
+  tags           String   @default("[]") // JSON string array
+  fileSizeMB     Float?
+  resolution     String?
+  fps            Int?
+  aspectRatio    String   @default("9:16")
   order          Int      @default(0)
   isVisible      Boolean  @default(true)
   createdAt      DateTime @default(now())
@@ -84,8 +98,10 @@ model Service {
   id            String           @id @default(uuid())
   titleEn       String
   titleTr       String
+  titleAr       String?
   descriptionEn String
   descriptionTr String
+  descriptionAr String?
   icon          String?
   image         String?
   order         Int              @default(0)
@@ -283,6 +299,7 @@ model Testimonial {
   rating      Int      @default(5)
   reviewEn    String
   reviewTr    String
+  reviewAr    String?
   serviceName String?
   isApproved  Boolean  @default(false)
   isFeatured  Boolean  @default(false)

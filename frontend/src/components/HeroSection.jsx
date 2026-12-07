@@ -1,267 +1,217 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, Code, Video, Calendar, Award, CheckCircle2, Zap, Monitor, Terminal, Database, Cpu, FileCode, Layers, Film } from 'lucide-react';
-import AnimatedCounter from './AnimatedCounter';
+import { ArrowRight, Code, Film, Calendar, Play } from 'lucide-react';
 import { LanguageContext } from '../contexts/LanguageContext';
+import { pickLang } from '../utils/i18n';
 
 export default function HeroSection() {
   const { language, siteSettings } = useContext(LanguageContext);
-  const canvasRef = useRef(null);
 
-  let hero = {
+  const defaults = {
     name: 'Sayif',
-    titleEn: 'Full-Stack Developer & Video Editor',
+    nameAr: 'سيف',
+    titleAr: 'مطور مواقع Full-Stack ومصمم موشن جرافيك',
+    titleEn: 'Full-Stack Developer & Motion Video Editor',
     titleTr: 'Full-Stack Geliştirici & Video Editörü',
-    bioEn: 'Driven developer and creative video editor who started programming in 2025. Focused on mastering software craftsmanship, building robust full-stack applications, and delivering high-quality work to clients.',
-    bioTr: '2025 yılında yazılıma başlayan istekli geliştirici ve yaratıcı video editörü. Yazılım ustalığında uzmanlaşmaya, sağlam full-stack uygulamalar inşa etmeye ve danışanlarına yüksek kaliteli işler sunmaya odaklanmaktadır.',
-    profileImage: '/profile.jpg',
+    bioAr:
+      'أبني تطبيقات ومواقع ويب متكاملة تجمع بين السرعة، نظافة الكود، وتجربة المستخدم الراقية، وأصنع أعمال مونتاج وموشن جرافيك احترافية بدقة 60fps بدون موسيقى وبسرد بصري واضح.',
+    bioEn:
+      'I build fast, scalable full-stack web applications with clean software architecture and craft high-impact 60fps motion graphics & video edits with crisp, music-free audio.',
+    bioTr:
+      'Temiz yazılım mimarisiyle hızlı ve ölçeklenebilir full-stack web uygulamaları geliştiriyor; müziksiz, net ses tasarımına sahip 60fps hareketli grafik ve video kurguları üretiyorum.',
+    profileImage: '/profile.webp',
     programmingStartYear: '2025',
   };
 
-  if (siteSettings && siteSettings.hero_content) {
-    try {
-      hero = { ...hero, ...siteSettings.hero_content };
-    } catch (e) {}
-  }
+  const hero =
+    siteSettings && siteSettings.hero_content
+      ? { ...defaults, ...siteSettings.hero_content }
+      : defaults;
 
-  // Canvas floating neon particles animation
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    let animationFrameId;
-    let width = (canvas.width = canvas.parentElement.offsetWidth);
-    let height = (canvas.height = canvas.parentElement.offsetHeight);
-
-    const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
-      width = canvas.width = canvas.parentElement.offsetWidth;
-      height = canvas.height = canvas.parentElement.offsetHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    const particles = Array.from({ length: 30 }).map(() => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 2.5 + 1,
-      dx: (Math.random() - 0.5) * 0.5,
-      dy: (Math.random() - 0.5) * 0.5,
-      alpha: Math.random() * 0.5 + 0.1,
-    }));
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      particles.forEach((p) => {
-        p.x += p.dx;
-        p.y += p.dy;
-
-        if (p.x < 0 || p.x > width) p.dx *= -1;
-        if (p.y < 0 || p.y > height) p.dy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 242, 254, ${p.alpha})`; // Neon Cyan matching dark theme
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#f093fb'; // Neon Pink glow
-        ctx.fill();
-      });
-
-      animationFrameId = requestAnimationFrame(render);
-    };
-    render();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
+  const displayName = language === 'ar' ? hero.nameAr || 'سيف' : hero.name || 'Sayif';
+  const displayBio = pickLang(language, hero.bioAr || defaults.bioAr, hero.bioEn, hero.bioTr);
+  const portraitSrc =
+    hero.profileImage && hero.profileImage !== '/profile.jpg'
+      ? hero.profileImage
+      : '/profile.webp';
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28">
-      
-      {/* Animated Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-0 opacity-50" />
-
-      {/* Floating Tech Icons in Background */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        {[
-          { Icon: Monitor, left: '10%', top: '20%', delay: 0, duration: 20 },
-          { Icon: FileCode, left: '85%', top: '15%', delay: 2, duration: 25 },
-          { Icon: Film, left: '75%', top: '80%', delay: 4, duration: 22 },
-          { Icon: Database, left: '15%', top: '75%', delay: 1, duration: 28 },
-          { Icon: Terminal, left: '50%', top: '10%', delay: 3, duration: 24 },
-          { Icon: Cpu, left: '45%', top: '85%', delay: 5, duration: 26 },
-          { Icon: Layers, left: '80%', top: '45%', delay: 1.5, duration: 21 },
-          { Icon: Code, left: '5%', top: '50%', delay: 3.5, duration: 27 },
-        ].map((item, index) => (
-          <motion.div
-            key={index}
-            className="absolute text-primary/20"
-            style={{ left: item.left, top: item.top }}
-            initial={{ opacity: 0, rotate: 0, y: 0 }}
-            animate={{ 
-              y: [0, -40, 0],
-              rotate: [0, 90, 180, 270, 360],
-              opacity: [0.1, 0.4, 0.1]
-            }}
-            transition={{
-              duration: item.duration,
-              repeat: Infinity,
-              ease: "linear",
-              delay: item.delay,
-            }}
-          >
-            <item.Icon size={56} strokeWidth={1.5} />
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Decorative Glow Blobs */}
-      <div className="absolute top-10 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none animate-pulse-subtle" />
-      <div className="absolute top-1/3 right-10 w-80 h-80 bg-accent/20 rounded-full blur-[100px] pointer-events-none" />
+    <section className="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-border/60">
+      {/* Subtle architectural background glow & grid */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-30"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 20% 20%, rgba(59,130,246,0.16), transparent 45%), radial-gradient(circle at 80% 30%, rgba(16,185,129,0.12), transparent 42%)',
+        }}
+      />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column */}
-          <motion.div 
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            className="lg:col-span-7 space-y-6 text-center lg:text-left"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Text & Actions Column */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 space-y-6 text-center lg:text-start order-2 lg:order-1"
           >
-            
-            {/* Animated Badge */}
-            <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-primary/15 via-accent/15 to-secondary/15 border border-primary/30 text-primary text-xs font-extrabold uppercase tracking-wider shadow-sm hover:scale-105 transition-transform cursor-pointer">
-              <Sparkles className="w-3.5 h-3.5 text-accent animate-spin-slow" />
-              <span>{language === 'tr' ? `2025'ten Beri Geliştirici` : `Programming Since ${hero.programmingStartYear}`}</span>
-              <Zap className="w-3.5 h-3.5 text-amber-400 fill-current" />
+            {/* Status Pill */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border shadow-sm text-xs font-semibold text-textSecondary">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+              </span>
+              <span>
+                {pickLang(
+                  language,
+                  'متاح للمشاريع والتعاون التقني',
+                  'Available for New Projects',
+                  'Yeni Projeler İçin Uygun'
+                )}
+              </span>
             </div>
 
-            {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-text tracking-tight leading-tight">
-              {language === 'tr' ? 'Merhaba, Ben ' : "Hi, I'm "}
-              <span className="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent animate-gradient">
-                {hero.name}
-              </span>
-            </h1>
+            {/* Main Display Heading (Clean high-contrast typography, no gradient-text cliché) */}
+            <div className="space-y-3">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-text tracking-tight leading-[1.16]">
+                {pickLang(
+                  language,
+                  `مرحباً، أنا ${displayName}`,
+                  `Hi, I'm ${displayName}`,
+                  `Merhaba, Ben ${displayName}`
+                )}
+              </h1>
+              <p className="text-lg sm:text-2xl font-bold text-primary">
+                {pickLang(
+                  language,
+                  hero.titleAr || defaults.titleAr,
+                  hero.titleEn || defaults.titleEn,
+                  hero.titleTr || defaults.titleTr
+                )}
+              </p>
+            </div>
 
-            {/* Subtitle */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-base sm:text-xl font-extrabold text-textSecondary">
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface border border-border shadow-sm">
-                <Code className="w-5 h-5 text-primary" /> Full-Stack Developer
+            {/* Core Craft Badges */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs sm:text-sm font-semibold text-text">
+              <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-border shadow-sm">
+                <Code className="w-4 h-4 text-primary" />
+                {pickLang(
+                  language,
+                  'تطوير مواقع وتطبيقات Full-Stack',
+                  'Full-Stack Web Engineering',
+                  'Full-Stack Web Geliştirme'
+                )}
               </span>
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface border border-border shadow-sm">
-                <Video className="w-5 h-5 text-accent" /> Video Editor (No Music)
+              <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-border shadow-sm">
+                <Film className="w-4 h-4 text-accent" />
+                {pickLang(
+                  language,
+                  'موشن جرافيك ومونتاج 60fps (بدون موسيقى)',
+                  '60fps Motion & Video (Music-Free)',
+                  '60fps Müziksiz Video & Hareketli Grafik'
+                )}
               </span>
             </div>
 
             {/* Biography */}
             <p className="text-sm sm:text-base text-textSecondary leading-relaxed max-w-2xl mx-auto lg:mx-0">
-              {language === 'tr' ? hero.bioTr : hero.bioEn}
+              {displayBio}
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+            {/* Primary & Secondary CTAs */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
+              <Link
+                to="/videos"
+                className="min-h-[48px] px-6 py-3 rounded-2xl bg-primary text-white font-bold text-sm hover:opacity-95 shadow-lg shadow-primary/25 transition-all flex items-center gap-2 group"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>
+                  {pickLang(
+                    language,
+                    'مشاهدة معرض الفيديوهات',
+                    'Watch Video Portfolio',
+                    'Video Portföyünü İzle'
+                  )}
+                </span>
+              </Link>
+
               <Link
                 to="/projects"
-                className="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-primary to-accent text-white font-extrabold text-sm hover:opacity-95 shadow-xl shadow-primary/30 transition-all hover:scale-105 active:scale-95 flex items-center space-x-2 group"
+                className="min-h-[48px] px-6 py-3 rounded-2xl bg-surface border border-border hover:border-primary text-text font-bold text-sm transition-all shadow-sm flex items-center gap-2 group"
               >
-                <span>{language === 'tr' ? 'Projeleri İncele' : 'Explore Projects'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
+                <span>
+                  {pickLang(language, 'استكشف المشاريع', 'Explore Projects', 'Projeleri İncele')}
+                </span>
+                <ArrowRight className="w-4 h-4 text-primary rtl:rotate-180 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </Link>
 
               <Link
                 to="/service-request"
-                className="px-7 py-3.5 rounded-2xl bg-surface border-2 border-border text-text font-extrabold text-sm hover:border-primary transition-all shadow-sm hover:scale-105 active:scale-95 flex items-center space-x-2"
+                className="min-h-[48px] px-5 py-3 rounded-2xl bg-card border border-border hover:border-primary/50 text-textSecondary hover:text-text font-bold text-sm transition-all flex items-center gap-2"
               >
-                <Calendar className="w-4 h-4 text-primary" />
-                <span>{language === 'tr' ? 'Hizmet Talebi Oluştur' : 'Request Service'}</span>
+                <Calendar className="w-4 h-4 text-accent" />
+                <span>
+                  {pickLang(language, 'اطلب خدمة', 'Request a Service', 'Hizmet Talebi')}
+                </span>
               </Link>
             </div>
-
-            {/* DYNAMIC ANIMATED STATISTICS COUNTER */}
-            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border max-w-lg mx-auto lg:mx-0">
-              <div className="text-center lg:text-left space-y-0.5">
-                <span className="block text-3xl sm:text-4xl font-black text-primary tracking-tight">
-                  <AnimatedCounter target={100} suffix="%" />
-                </span>
-                <span className="text-[11px] font-bold text-textSecondary uppercase tracking-wider">
-                  {language === 'tr' ? 'Müşteri Memnuniyeti' : 'Satisfaction'}
-                </span>
-              </div>
-
-              <div className="text-center lg:text-left space-y-0.5">
-                <span className="block text-3xl sm:text-4xl font-black text-accent tracking-tight">
-                  <AnimatedCounter target={15} suffix="+" />
-                </span>
-                <span className="text-[11px] font-bold text-textSecondary uppercase tracking-wider">
-                  {language === 'tr' ? 'Tamamlanan Proje' : 'Projects Done'}
-                </span>
-              </div>
-
-              <div className="text-center lg:text-left space-y-0.5">
-                <span className="block text-3xl sm:text-4xl font-black text-secondary tracking-tight">
-                  <AnimatedCounter target={2025} />
-                </span>
-                <span className="text-[11px] font-bold text-textSecondary uppercase tracking-wider">
-                  {language === 'tr' ? 'Başlangıç Yılı' : 'Started 2025'}
-                </span>
-              </div>
-            </div>
-
           </motion.div>
 
-          {/* Right Column (Hero Card Showcase) */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.8 }}
+          {/* Portrait Showcase Column */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
-            className="lg:col-span-5 flex justify-center"
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+            className="lg:col-span-5 flex justify-center order-1 lg:order-2"
           >
-            <div className="relative group max-w-sm sm:max-w-md w-full">
-              
-              {/* Outer Animated Glow Border */}
-              <div className="absolute -inset-1.5 rounded-[32px] bg-gradient-to-r from-primary via-accent to-secondary opacity-70 blur-xl group-hover:opacity-100 transition duration-500 animate-pulse-subtle" />
+            <div className="relative w-full max-w-[320px] sm:max-w-[370px]">
+              {/* Soft depth backdrop frame */}
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 rounded-[32px] bg-gradient-to-b from-primary/20 via-transparent to-accent/15 blur-2xl"
+              />
 
-              {/* Main Profile Card */}
-              <div className="relative rounded-[28px] bg-surface p-4 border border-border shadow-2xl overflow-hidden space-y-4">
-                <img
-                  src={hero.profileImage}
-                  alt={hero.name}
-                  className="w-full h-80 sm:h-96 object-cover rounded-2xl group-hover:scale-105 transition-transform duration-500 shadow-md"
-                />
+              <div className="relative rounded-[28px] bg-surface p-3 sm:p-3.5 border border-border shadow-2xl">
+                <div className="relative aspect-[4/5] w-full rounded-[20px] overflow-hidden bg-card">
+                  <img
+                    src={portraitSrc}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/profile.jpg';
+                    }}
+                    alt={displayName}
+                    className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                  />
 
-                {/* Floating Badge Card Overlay */}
-                <div className="absolute bottom-6 left-6 right-6 glass p-4 rounded-2xl flex items-center justify-between border border-white/20 shadow-2xl backdrop-blur-md">
-                  <div className="flex items-center space-x-3">
-                    <div className="relative">
-                      <div className="w-3.5 h-3.5 rounded-full bg-emerald-500" />
-                      <div className="absolute inset-0 rounded-full bg-emerald-500 animate-ping" />
+                  {/* Subtle lower vignette for legibility */}
+                  <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent pointer-events-none" />
+
+                  {/* Bottom Editorial Caption inside frame */}
+                  <div className="absolute bottom-3 inset-x-3 rounded-2xl bg-black/65 backdrop-blur-md border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0 text-start">
+                      <p className="text-sm font-extrabold text-white truncate">{displayName}</p>
+                      <p className="text-[11px] text-white/80 truncate">
+                        {pickLang(
+                          language,
+                          'تطوير ويب · مونتاج وموشن جرافيك',
+                          'Full-Stack · Motion Graphics',
+                          'Full-Stack · Video & Hareketli Grafik'
+                        )}
+                      </p>
                     </div>
-                    <div>
-                      <span className="block text-xs font-extrabold text-text">Sayif</span>
-                      <span className="text-[10px] text-textSecondary font-semibold">
-                        {language === 'tr' ? 'Müşteri Kabulü Açık' : 'Available for Clients'}
-                      </span>
-                    </div>
+                    <Link
+                      to="/contact"
+                      className="shrink-0 px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:opacity-95 transition-opacity shadow"
+                    >
+                      {pickLang(language, 'تواصل', 'Contact', 'İletişim')}
+                    </Link>
                   </div>
-
-                  <Link
-                    to="/contact"
-                    className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity shadow-md"
-                  >
-                    {language === 'tr' ? 'İletişim' : 'Contact'}
-                  </Link>
                 </div>
-
               </div>
             </div>
           </motion.div>
-
         </div>
       </div>
     </section>

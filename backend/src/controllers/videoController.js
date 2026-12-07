@@ -6,10 +6,16 @@ const { logActivity } = require('../utils/activityLogger');
  */
 async function getPublicVideos(req, res) {
   try {
-    const { classification } = req.query;
+    const { classification, category, featured } = req.query;
     const where = { isVisible: true };
     if (classification && classification !== 'All') {
       where.classification = classification;
+    }
+    if (category && category !== 'All') {
+      where.category = category;
+    }
+    if (featured === 'true') {
+      where.isFeatured = true;
     }
 
     const videos = await prisma.video.findMany({
@@ -20,6 +26,23 @@ async function getPublicVideos(req, res) {
     res.json(videos);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching videos.', error: error.message });
+  }
+}
+
+/**
+ * Public: Increment view counter when user plays a video
+ */
+async function incrementVideoView(req, res) {
+  try {
+    const { id } = req.params;
+    const updated = await prisma.video.update({
+      where: { id },
+      data: { views: { increment: 1 } },
+      select: { id: true, views: true },
+    });
+    res.json(updated);
+  } catch (error) {
+    res.status(404).json({ message: 'Video not found.', error: error.message });
   }
 }
 
@@ -42,7 +65,23 @@ async function getAllVideosAdmin(req, res) {
  */
 async function createVideo(req, res) {
   try {
-    const { titleEn, titleTr, descriptionEn, descriptionTr, classification, externalUrl, order, isVisible } = req.body;
+    const {
+      titleEn,
+      titleTr,
+      titleAr,
+      descriptionEn,
+      descriptionTr,
+      descriptionAr,
+      classification,
+      category,
+      subCategory,
+      duration,
+      isFeatured,
+      tags,
+      externalUrl,
+      order,
+      isVisible,
+    } = req.body;
 
     let videoUrl = req.body.videoUrl || '';
     let thumbnailUrl = req.body.thumbnailUrl || '';
@@ -64,13 +103,20 @@ async function createVideo(req, res) {
       data: {
         titleEn,
         titleTr,
+        titleAr: titleAr || null,
         descriptionEn,
         descriptionTr,
+        descriptionAr: descriptionAr || null,
         classification: classification || 'short',
+        category: category || 'Motion Graphics',
+        subCategory: subCategory || null,
+        duration: duration ? parseInt(duration, 10) : 0,
+        isFeatured: isFeatured === 'true' || isFeatured === true,
+        tags: typeof tags === 'string' ? tags : JSON.stringify(tags || []),
         videoUrl: videoUrl || externalUrl,
         thumbnailUrl: thumbnailUrl || null,
         externalUrl: externalUrl || null,
-        order: order ? parseInt(order) : 0,
+        order: order ? parseInt(order, 10) : 0,
         isVisible: isVisible === undefined ? true : isVisible === 'true' || isVisible === true,
       },
     });
@@ -152,6 +198,7 @@ async function deleteVideo(req, res) {
 
 module.exports = {
   getPublicVideos,
+  incrementVideoView,
   getAllVideosAdmin,
   createVideo,
   updateVideo,

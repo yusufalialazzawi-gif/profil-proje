@@ -1,10 +1,11 @@
 import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Send, Github, Linkedin, Instagram, Mail, Heart } from 'lucide-react';
+import { MessageCircle, Send, Github, Linkedin, Instagram, Mail } from 'lucide-react';
 import { LanguageContext } from '../contexts/LanguageContext';
+import { LANGUAGES, pickLang } from '../utils/i18n';
 
 export default function Footer() {
-  const { language, switchLanguage, t } = useContext(LanguageContext);
+  const { language, switchLanguage } = useContext(LanguageContext);
 
   const socialLinks = [
     { name: 'WhatsApp', href: 'https://wa.me/1234567890', icon: MessageCircle },
@@ -15,27 +16,38 @@ export default function Footer() {
     { name: 'Email', href: 'mailto:sayif@dev.com', icon: Mail },
   ];
 
+  const brandName = pickLang(language, 'سيف', 'Sayif', 'Sayif');
+
   return (
     <footer className="bg-surface border-t border-border mt-20 pt-12 pb-8 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          
-          {/* Brand Info */}
-          <div className="md:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-primary/20">
-                S
-              </div>
-              <span className="font-extrabold text-xl text-text">Sayif</span>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-10">
+          {/* Brand & Bio */}
+          <div className="md:col-span-5 space-y-4">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <img
+                src="/profile-avatar.webp"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/profile.jpg';
+                }}
+                alt={brandName}
+                className="w-10 h-10 rounded-xl object-cover object-top border border-primary/30 shadow-sm"
+              />
+              <span className="font-extrabold text-xl text-text">{brandName}</span>
             </Link>
+
             <p className="text-textSecondary text-sm max-w-md leading-relaxed">
-              {language === 'tr'
-                ? '2025 yılında yazılıma başlayan Full-Stack Geliştirici & Video Editörü. Yüksek kaliteli web çözümleri, müziksiz video kurguları ve okul sunumları sunmaktadır.'
-                : 'Full-Stack Developer & Video Editor who started programming in 2025. Focused on delivering high-quality web applications, clean music-free video editing, and structured slides.'}
+              {pickLang(
+                language,
+                'مطور مواقع وتطبيقات Full-Stack ومصمم موشن جرافيك ومونتاج احترافي بدون موسيقى. أقدّم حلولاً رقمية متقنة تجمع بين السرعة والأناقة البصرية.',
+                'Full-Stack Web Developer & Motion Video Editor delivering fast, reliable web applications, crisp 60fps music-free video edits, and structured presentations.',
+                'Hızlı ve güvenilir web uygulamaları, 60fps müziksiz profesyonel video kurguları ve etkili sunum tasarımları sunan Full-Stack Geliştirici & Video Editörü.'
+              )}
             </p>
 
             {/* Social Icons */}
-            <div className="flex items-center space-x-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               {socialLinks.map((s) => {
                 const IconComponent = s.icon;
                 return (
@@ -44,7 +56,7 @@ export default function Footer() {
                     href={s.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-9 h-9 rounded-lg bg-bg border border-border flex items-center justify-center text-textSecondary hover:text-primary hover:border-primary transition-all duration-200"
+                    className="w-9 h-9 rounded-xl bg-bg border border-border flex items-center justify-center text-textSecondary hover:text-primary hover:border-primary transition-all duration-200"
                     title={s.name}
                   >
                     <IconComponent className="w-4 h-4" />
@@ -55,48 +67,99 @@ export default function Footer() {
           </div>
 
           {/* Quick Links */}
-          <div className="space-y-3">
-            <h4 className="font-semibold text-text text-sm uppercase tracking-wider">
-              {language === 'tr' ? 'Hızlı Bağlantılar' : 'Quick Links'}
+          <div className="md:col-span-4 space-y-3">
+            <h4 className="font-bold text-text text-sm">
+              {pickLang(language, 'روابط سريعة', 'Quick Links', 'Hızlı Bağlantılar')}
             </h4>
-            <ul className="space-y-2 text-sm text-textSecondary">
-              <li><Link to="/about" className="hover:text-primary transition-colors">{language === 'tr' ? 'Hakkımda' : 'About Me'}</Link></li>
-              <li><Link to="/skills" className="hover:text-primary transition-colors">{language === 'tr' ? 'Yetenekler' : 'Skills'}</Link></li>
-              <li><Link to="/services" className="hover:text-primary transition-colors">{language === 'tr' ? 'Hizmetler' : 'Services'}</Link></li>
-              <li><Link to="/projects" className="hover:text-primary transition-colors">{language === 'tr' ? 'Projeler' : 'Projects'}</Link></li>
-              <li><Link to="/videos" className="hover:text-primary transition-colors">{language === 'tr' ? 'Videolar' : 'Videos'}</Link></li>
+            <ul className="grid grid-cols-2 gap-2 text-sm text-textSecondary">
+              <li>
+                <Link to="/about" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'نبذة عني', 'About Me', 'Hakkımda')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/videos" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'معرض الفيديوهات', 'Video Portfolio', 'Videolar')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/projects" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'المشاريع', 'Projects', 'Projeler')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/services" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'الخدمات', 'Services', 'Hizmetler')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/skills" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'المهارات', 'Skills', 'Yetenekler')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'تواصل معي', 'Contact', 'İletişim')}
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Legal Links */}
-          <div className="space-y-3">
-            <h4 className="font-semibold text-text text-sm uppercase tracking-wider">
-              {language === 'tr' ? 'Yasal' : 'Legal'}
+          {/* Legal & Language Selection */}
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="font-bold text-text text-sm">
+              {pickLang(language, 'الصفحات القانونية واللغة', 'Legal & Language', 'Yasal & Dil')}
             </h4>
             <ul className="space-y-2 text-sm text-textSecondary">
-              <li><Link to="/privacy-policy" className="hover:text-primary transition-colors">{language === 'tr' ? 'Gizlilik Politikası' : 'Privacy Policy'}</Link></li>
-              <li><Link to="/terms-conditions" className="hover:text-primary transition-colors">{language === 'tr' ? 'Kullanım Şartları' : 'Terms & Conditions'}</Link></li>
-              <li><Link to="/cookie-policy" className="hover:text-primary transition-colors">{language === 'tr' ? 'Çerez Politikası' : 'Cookie Policy'}</Link></li>
+              <li>
+                <Link to="/privacy-policy" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'سياسة الخصوصية', 'Privacy Policy', 'Gizlilik Politikası')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms-conditions" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'الشروط والأحكام', 'Terms & Conditions', 'Kullanım Şartları')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/cookie-policy" className="hover:text-primary transition-colors">
+                  {pickLang(language, 'سياسة ملفات الارتباط', 'Cookie Policy', 'Çerez Politikası')}
+                </Link>
+              </li>
             </ul>
 
-            <div className="pt-2">
-              <button
-                onClick={() => switchLanguage(language === 'en' ? 'tr' : 'en')}
-                className="text-xs text-primary font-semibold hover:underline"
-              >
-                {language === 'en' ? 'Türkçe Diline Geç' : 'Switch to English'}
-              </button>
+            <div className="pt-2 flex flex-wrap gap-1.5">
+              {LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => switchLanguage(lang.code)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
+                    language === lang.code
+                      ? 'bg-primary border-primary text-white'
+                      : 'bg-bg border-border text-textSecondary hover:text-text'
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Copyright */}
-        <div className="pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between text-xs text-textSecondary">
-          <p>© {new Date().getFullYear()} Sayif. All rights reserved.</p>
-          <p className="flex items-center space-x-1 mt-2 sm:mt-0">
-            <span>Crafted with</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-current" />
-            <span>by Sayif (Started 2025)</span>
+        <div className="pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-textSecondary">
+          <p>
+            © {new Date().getFullYear()} {brandName}.{' '}
+            {pickLang(language, 'جميع الحقوق محفوظة.', 'All rights reserved.', 'Tüm hakları saklıdır.')}
+          </p>
+          <p>
+            {pickLang(
+              language,
+              'تطوير وتصميم بمعايير هندسية حديثة',
+              'Engineered & crafted with precision',
+              'Modern mühendislik ve tasarım standartlarıyla geliştirildi'
+            )}
           </p>
         </div>
       </div>

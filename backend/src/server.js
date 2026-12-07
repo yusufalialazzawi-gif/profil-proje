@@ -71,6 +71,19 @@ app.use('/api/', apiLimiter);
 // Serve Static Uploads
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+// Serve Original Profile Videos directly (read-only, HTTP Range supported for fast seeking)
+const profileVideosDir = process.env.PROFILE_VIDEOS_DIR || 'C:\\Users\\YUSUF\\Desktop\\vedeos';
+app.use(
+  '/profile-videos',
+  express.static(profileVideosDir, {
+    acceptRanges: true,
+    maxAge: '7d',
+    setHeaders: (res) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
+  })
+);
+
 // Health Check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date(), message: 'Sayif Portfolio Backend API Running' });
