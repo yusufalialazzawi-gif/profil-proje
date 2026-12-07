@@ -1,0 +1,391 @@
+// Prisma Schema for Sayif Portfolio & Client Management Platform
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// User Accounts & Authentication
+model User {
+  id             String         @id @default(uuid())
+  email          String         @unique
+  password       String
+  name           String
+  phone          String?
+  avatar         String?
+  role           String         @default("CLIENT") // SUPER_ADMIN, ADMIN, EDITOR, SUPPORT, CLIENT
+  isVerified     Boolean        @default(true)
+  language       String         @default("en")     // en, tr
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  refreshTokens  RefreshToken[]
+  serviceRequests ServiceRequest[]
+  clientProjects ClientProject[]
+  appointments   Appointment[]
+  conversations  Conversation[]
+  notifications  Notification[]
+  testimonials   Testimonial[]
+  activityLogs   ActivityLog[]
+  mediaFiles     MediaFile[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// Public Portfolio Entities
+model Project {
+  id               String   @id @default(uuid())
+  titleEn          String
+  titleTr          String
+  descriptionEn    String
+  descriptionTr    String
+  category         String   @default("Full-Stack") // Web, Full-Stack, Video, Presentation, Other
+  featuredImage    String
+  additionalImages String   @default("[]") // JSON string array
+  videoUrl         String?
+  liveUrl          String?
+  githubUrl        String?
+  technologies     String   @default("[]") // JSON string array
+  features         String   @default("[]") // JSON string array
+  isFeatured       Boolean  @default(false)
+  order            Int      @default(0)
+  isVisible        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Video {
+  id             String   @id @default(uuid())
+  titleEn        String
+  titleTr        String
+  descriptionEn  String
+  descriptionTr  String
+  classification String   @default("short") // short, long
+  videoUrl       String
+  thumbnailUrl   String?
+  externalUrl    String?
+  order          Int      @default(0)
+  isVisible      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Service {
+  id            String           @id @default(uuid())
+  titleEn       String
+  titleTr       String
+  descriptionEn String
+  descriptionTr String
+  icon          String?
+  image         String?
+  order         Int              @default(0)
+  isVisible     Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  requests      ServiceRequest[]
+}
+
+model ServiceStatus {
+  id        String   @id @default(uuid())
+  nameEn    String
+  nameTr    String
+  color     String   @default("#3b82f6")
+  order     Int      @default(0)
+  isDefault Boolean  @default(false)
+  isFinal   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  requests  ServiceRequest[]
+}
+
+model ServiceRequest {
+  id             String         @id @default(uuid())
+  clientId       String?
+  client         User?          @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName     String
+  clientEmail    String
+  serviceId      String?
+  service        Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  projectDetails String
+  budget         String?
+  desiredDeadline String?
+  attachmentUrl  String?
+  statusId       String?
+  status         ServiceStatus? @relation(fields: [statusId], references: [id], onDelete: SetNull)
+  statusHistory  String         @default("[]") // JSON array of history logs
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  clientProjects ClientProject[]
+}
+
+model ClientProject {
+  id               String         @id @default(uuid())
+  serviceRequestId String?
+  serviceRequest   ServiceRequest? @relation(fields: [serviceRequestId], references: [id], onDelete: SetNull)
+  clientId         String
+  client           User           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title            String
+  description      String
+  currentStageId   String?
+  startDate        String?
+  endDate          String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  stages           ProjectStage[]
+}
+
+model ProjectStage {
+  id              String        @id @default(uuid())
+  clientProjectId String
+  clientProject   ClientProject @relation(fields: [clientProjectId], references: [id], onDelete: Cascade)
+  nameEn          String
+  nameTr          String
+  description     String?
+  status          String        @default("pending") // pending, in_progress, completed
+  startDate       String?
+  endDate         String?
+  order           Int           @default(0)
+}
+
+model Appointment {
+  id              String   @id @default(uuid())
+  clientId        String?
+  client          User?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName      String
+  clientEmail     String
+  type            String   @default("Consultation")
+  date            String
+  time            String
+  durationMinutes Int      @default(30)
+  notes           String?
+  status          String   @default("pending") // pending, accepted, rejected, rescheduled
+  adminNote       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Availability {
+  id                  String  @id @default(uuid())
+  dayOfWeek           Int     // 0=Sun, 1=Mon, ..., 6=Sat
+  startTime           String  @default("09:00")
+  endTime             String  @default("17:00")
+  breakStart          String? @default("12:00")
+  breakEnd            String? @default("13:00")
+  isClosed            Boolean @default(false)
+  slotDurationMinutes Int     @default(30)
+}
+
+model Conversation {
+  id            String        @id @default(uuid())
+  clientId      String
+  client        User          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  lastMessageAt DateTime      @default(now())
+  isArchived    Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  messages      ChatMessage[]
+}
+
+model ChatMessage {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  senderRole     String       @default("CLIENT") // CLIENT, ADMIN, SUPER_ADMIN
+  text           String
+  attachmentUrl  String?
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Skill {
+  id          String   @id @default(uuid())
+  name        String
+  icon        String?
+  proficiency Int      @default(80)
+  category    String   @default("Frontend") // Frontend, Backend, Database, Tools, Video Editing, Other
+  order       Int      @default(0)
+  isVisible   Boolean  @default(true)
+}
+
+model Experience {
+  id            String   @id @default(uuid())
+  company       String
+  jobTitleEn    String
+  jobTitleTr    String
+  startDate     String
+  endDate       String?
+  isCurrent     Boolean  @default(false)
+  descriptionEn String
+  descriptionTr String
+  order         Int      @default(0)
+}
+
+model Education {
+  id            String   @id @default(uuid())
+  institution   String
+  degreeEn      String
+  degreeTr      String
+  startDate     String
+  endDate       String?
+  descriptionEn String
+  descriptionTr String
+  order         Int      @default(0)
+}
+
+model Certificate {
+  id            String   @id @default(uuid())
+  titleEn       String
+  titleTr       String
+  organization  String
+  issueDate     String
+  descriptionEn String?
+  descriptionTr String?
+  imageUrl      String?
+  pdfUrl        String?
+  verifyUrl     String?
+  order         Int      @default(0)
+  isVisible     Boolean  @default(true)
+}
+
+model Testimonial {
+  id          String   @id @default(uuid())
+  clientId    String?
+  client      User?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName  String
+  clientTitle String?
+  avatarUrl   String?
+  rating      Int      @default(5)
+  reviewEn    String
+  reviewTr    String
+  serviceName String?
+  isApproved  Boolean  @default(false)
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model BlogPost {
+  id            String   @id @default(uuid())
+  titleEn       String
+  titleTr       String
+  slugEn        String   @unique
+  slugTr        String   @unique
+  contentEn     String
+  contentTr     String
+  summaryEn     String
+  summaryTr     String
+  featuredImage String?
+  category      String   @default("Development")
+  tags          String   @default("[]") // JSON string array
+  isPublished   Boolean  @default(true)
+  publishDate   DateTime @default(now())
+  metaTitleEn   String?
+  metaTitleTr   String?
+  metaDescEn    String?
+  metaDescTr    String?
+  viewsCount    Int      @default(0)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model GalleryItem {
+  id           String   @id @default(uuid())
+  title        String
+  category     String   @default("Work")
+  mediaType    String   @default("image") // image, video
+  mediaUrl     String
+  thumbnailUrl String?
+  order        Int      @default(0)
+  isVisible    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+model MediaFile {
+  id               String   @id @default(uuid())
+  filename         String
+  originalName     String
+  mimeType         String
+  size             Int
+  path             String
+  category         String   @default("general")
+  uploadedByUserId String?
+  uploadedByUser   User?    @relation(fields: [uploadedByUserId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName  String?
+  action    String
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model SecurityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  email     String?
+  eventType String   // login_success, login_failed, password_change, email_change, permission_change, unauthorized_access, invalid_upload
+  ipAddress String?
+  userAgent String?
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsVisit {
+  id         String   @id @default(uuid())
+  ipAddress  String?
+  userAgent  String?
+  path       String
+  deviceType String   @default("Desktop") // Mobile, Tablet, Desktop
+  browser    String   @default("Unknown")
+  referer    String?
+  createdAt  DateTime @default(now())
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String   // JSON stringified value or plain text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
