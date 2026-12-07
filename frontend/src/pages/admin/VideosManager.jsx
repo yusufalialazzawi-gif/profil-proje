@@ -1,17 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Video, X } from 'lucide-react';
+import { Plus, Edit, Trash2, X, CheckCircle } from 'lucide-react';
 import API from '../../services/api';
+
+const VIDEO_CATEGORIES = [
+  'الموشن جرافيك والإعلانات',
+  'تطوير المواقع',
+  'الذكاء الاصطناعي والبرمجة',
+  'البنية التحتية والاستضافة',
+  'استراتيجيات ونصائح',
+];
 
 export default function VideosManager() {
   const [videos, setVideos] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [statusMsg, setStatusMsg] = useState('');
 
-  const [titleEn, setTitleEn] = useState('');
-  const [titleTr, setTitleTr] = useState('');
-  const [descriptionEn, setDescriptionEn] = useState('');
-  const [descriptionTr, setDescriptionTr] = useState('');
+  const [titleAr, setTitleAr] = useState('');
+  const [descriptionAr, setDescriptionAr] = useState('');
   const [classification, setClassification] = useState('short');
+  const [category, setCategory] = useState(VIDEO_CATEGORIES[0]);
+  const [duration, setDuration] = useState('');
+  const [isFeatured, setIsFeatured] = useState(false);
   const [externalUrl, setExternalUrl] = useState('');
 
   const [videoFile, setVideoFile] = useState(null);
@@ -21,6 +31,11 @@ export default function VideosManager() {
     fetchAdminVideos();
   }, []);
 
+  const flashMsg = (text) => {
+    setStatusMsg(text);
+    setTimeout(() => setStatusMsg(''), 3000);
+  };
+
   const fetchAdminVideos = () => {
     API.get('/videos/admin').then((res) => setVideos(res.data)).catch(() => {});
   };
@@ -28,19 +43,21 @@ export default function VideosManager() {
   const handleOpenModal = (vid = null) => {
     if (vid) {
       setEditingId(vid.id);
-      setTitleEn(vid.titleEn);
-      setTitleTr(vid.titleTr);
-      setDescriptionEn(vid.descriptionEn);
-      setDescriptionTr(vid.descriptionTr);
-      setClassification(vid.classification);
+      setTitleAr(vid.titleAr || vid.titleEn || '');
+      setDescriptionAr(vid.descriptionAr || vid.descriptionEn || '');
+      setClassification(vid.classification || 'short');
+      setCategory(vid.category || VIDEO_CATEGORIES[0]);
+      setDuration(vid.duration ? String(vid.duration) : '');
+      setIsFeatured(Boolean(vid.isFeatured));
       setExternalUrl(vid.externalUrl || '');
     } else {
       setEditingId(null);
-      setTitleEn('');
-      setTitleTr('');
-      setDescriptionEn('');
-      setDescriptionTr('');
+      setTitleAr('');
+      setDescriptionAr('');
       setClassification('short');
+      setCategory(VIDEO_CATEGORIES[0]);
+      setDuration('');
+      setIsFeatured(false);
       setExternalUrl('');
     }
     setVideoFile(null);
@@ -51,11 +68,17 @@ export default function VideosManager() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData();
-    formData.append('titleEn', titleEn);
-    formData.append('titleTr', titleTr);
-    formData.append('descriptionEn', descriptionEn);
-    formData.append('descriptionTr', descriptionTr);
+    const safeTitle = titleAr.trim() || 'فيديو جديد';
+    formData.append('titleAr', safeTitle);
+    formData.append('titleEn', safeTitle);
+    formData.append('titleTr', safeTitle);
+    formData.append('descriptionAr', descriptionAr);
+    formData.append('descriptionEn', descriptionAr);
+    formData.append('descriptionTr', descriptionAr);
     formData.append('classification', classification);
+    formData.append('category', category);
+    if (duration !== '') formData.append('duration', duration);
+    formData.append('isFeatured', String(isFeatured));
     if (externalUrl) formData.append('externalUrl', externalUrl);
 
     if (videoFile) formData.append('videoFile', videoFile);
@@ -66,70 +89,109 @@ export default function VideosManager() {
         await API.put(`/videos/admin/${editingId}`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
+        flashMsg('تم تحديث الفيديو بنجاح.');
       } else {
         await API.post('/videos/admin', formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
+        flashMsg('تمت إضافة الفيديو بنجاح.');
       }
       setIsModalOpen(false);
       fetchAdminVideos();
-    } catch (e) {
-      alert('Error saving video.');
+    } catch {
+      alert('حدث خطأ أثناء حفظ الفيديو. تأكد من رفع ملف فيديو أو إدخال رابط عند الإضافة.');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete video item?')) return;
+    if (!window.confirm('هل تريد حذف هذا الفيديو؟')) return;
     try {
       await API.delete(`/videos/admin/${id}`);
+      flashMsg('تم حذف الفيديو.');
       fetchAdminVideos();
-    } catch (e) {
-      alert('Error deleting video.');
+    } catch {
+      alert('حدث خطأ أثناء حذف الفيديو.');
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div dir="rtl" className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-text">Videos Manager</h1>
-          <p className="text-xs text-textSecondary">Manage music-free video edits and uploads</p>
+          <h1 className="text-2xl font-extrabold text-text">إدارة الفيديوهات</h1>
+          <p className="text-xs text-textSecondary mt-1">
+            أضف أو عدّل أو احذف فيديوهاتك بسهولة — الحقول الإضافية اختيارية بالكامل
+          </p>
         </div>
         <button
+          type="button"
           onClick={() => handleOpenModal()}
-          className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:opacity-90 flex items-center space-x-1 shadow-md"
+          className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:opacity-95 flex items-center gap-1.5 shadow-md self-start"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Video</span>
+          <span>إضافة فيديو</span>
         </button>
       </div>
 
+      {statusMsg && (
+        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold flex items-center gap-2">
+          <CheckCircle className="w-4 h-4" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
       <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-start border-collapse text-xs">
             <thead>
               <tr className="bg-bg border-b border-border text-textSecondary font-semibold">
-                <th className="p-3.5">Thumbnail</th>
-                <th className="p-3.5">Title</th>
-                <th className="p-3.5">Type</th>
-                <th className="p-3.5 text-right">Actions</th>
+                <th className="p-3.5 text-start">المعاينة</th>
+                <th className="p-3.5 text-start">العنوان</th>
+                <th className="p-3.5 text-start">التصنيف</th>
+                <th className="p-3.5 text-start">مميز</th>
+                <th className="p-3.5 text-end">إجراءات</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-text">
               {videos.map((v) => (
                 <tr key={v.id} className="hover:bg-bg/50">
                   <td className="p-3.5">
-                    <img src={v.thumbnailUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200'} alt="thumb" className="w-12 h-10 object-cover rounded-lg border border-border" />
+                    <img
+                      src={v.thumbnailUrl || '/profile.webp'}
+                      alt={v.titleAr || v.titleEn}
+                      className="w-12 h-14 object-cover rounded-lg border border-border"
+                    />
                   </td>
-                  <td className="p-3.5 font-bold">{v.titleEn}</td>
-                  <td className="p-3.5 capitalize">{v.classification}</td>
-                  <td className="p-3.5 text-right space-x-2">
-                    <button onClick={() => handleOpenModal(v)} className="p-1.5 rounded-lg bg-surface border border-border text-text hover:text-primary">
-                      <Edit className="w-3.5 h-3.5" />
-                    </button>
-                    <button onClick={() => handleDelete(v.id)} className="p-1.5 rounded-lg bg-surface border border-border text-red-500 hover:bg-red-500/10">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                  <td className="p-3.5 font-bold">{v.titleAr || v.titleEn}</td>
+                  <td className="p-3.5 text-textSecondary">{v.category || 'عام'}</td>
+                  <td className="p-3.5">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        v.isFeatured ? 'bg-amber-500/15 text-amber-500' : 'text-textSecondary'
+                      }`}
+                    >
+                      {v.isFeatured ? 'نعم' : 'لا'}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-end">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenModal(v)}
+                        title="تعديل"
+                        className="p-2 rounded-xl bg-surface border border-border text-primary hover:bg-primary/10"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(v.id)}
+                        title="حذف"
+                        className="p-2 rounded-xl bg-surface border border-border text-rose-500 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -139,51 +201,125 @@ export default function VideosManager() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative max-w-xl w-full bg-surface rounded-2xl border border-border p-6 shadow-2xl space-y-4 text-xs">
+        <div
+          onClick={() => setIsModalOpen(false)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-xl w-full bg-surface rounded-2xl border border-border p-6 shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto"
+          >
             <div className="flex justify-between items-center border-b border-border pb-3">
-              <h3 className="font-bold text-text text-sm">{editingId ? 'Edit Video' : 'Add Video'}</h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-1 text-textSecondary"><X className="w-5 h-5" /></button>
+              <h3 className="font-bold text-text text-sm">
+                {editingId ? 'تعديل الفيديو' : 'إضافة فيديو جديد'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 text-textSecondary hover:text-text"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1">Title (English)</label>
-                  <input type="text" required value={titleEn} onChange={(e) => setTitleEn(e.target.value)} className="w-full bg-bg border border-border rounded-xl p-2.5 text-text" />
-                </div>
-                <div>
-                  <label className="block font-semibold mb-1">Title (Turkish)</label>
-                  <input type="text" required value={titleTr} onChange={(e) => setTitleTr(e.target.value)} className="w-full bg-bg border border-border rounded-xl p-2.5 text-text" />
-                </div>
+              <div>
+                <label className="block font-semibold mb-1 text-textSecondary">عنوان الفيديو</label>
+                <input
+                  type="text"
+                  placeholder="اكتب عنوان الفيديو بالعربية"
+                  value={titleAr}
+                  onChange={(e) => setTitleAr(e.target.value)}
+                  className="w-full bg-bg border border-border rounded-xl p-2.5 text-text"
+                />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold mb-1 text-textSecondary">الوصف (اختياري)</label>
+                <textarea
+                  rows={2}
+                  placeholder="وصف مختصر للفيديو..."
+                  value={descriptionAr}
+                  onChange={(e) => setDescriptionAr(e.target.value)}
+                  className="w-full bg-bg border border-border rounded-xl p-2.5 text-text"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold mb-1">Classification</label>
-                  <select value={classification} onChange={(e) => setClassification(e.target.value)} className="w-full bg-bg border border-border rounded-xl p-2.5 text-text">
-                    <option value="short">Short Video (Reels / TikTok / Shorts)</option>
-                    <option value="long">Long Video (YouTube / Course / Presentation)</option>
+                  <label className="block font-semibold mb-1 text-textSecondary">التصنيف</label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full bg-bg border border-border rounded-xl p-2.5 text-text"
+                  >
+                    {VIDEO_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
                   </select>
                 </div>
+
                 <div>
-                  <label className="block font-semibold mb-1">Upload Video File Directly</label>
-                  <input type="file" accept="video/*" onChange={(e) => setVideoFile(e.target.files[0])} className="w-full bg-bg border border-border rounded-xl p-2 text-text" />
+                  <label className="block font-semibold mb-1 text-textSecondary">المدة بالثواني (اختياري)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="مثال: 45"
+                    value={duration}
+                    onChange={(e) => setDuration(e.target.value)}
+                    className="w-full bg-bg border border-border rounded-xl p-2.5 text-text"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold mb-1 text-textSecondary">رفع ملف فيديو (اختياري عند التعديل)</label>
+                  <input
+                    type="file"
+                    accept="video/*"
+                    onChange={(e) => setVideoFile(e.target.files[0])}
+                    className="w-full bg-bg border border-border rounded-xl p-2 text-text"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1 text-textSecondary">صورة معاينة مخصصة (اختياري)</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setThumbnailFile(e.target.files[0])}
+                    className="w-full bg-bg border border-border rounded-xl p-2 text-text"
+                  />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold mb-1">Or External Video URL (Optional)</label>
-                <input type="url" value={externalUrl} onChange={(e) => setExternalUrl(e.target.value)} className="w-full bg-bg border border-border rounded-xl p-2.5 text-text" />
+                <label className="block font-semibold mb-1 text-textSecondary">أو رابط فيديو خارجي (اختياري)</label>
+                <input
+                  type="text"
+                  placeholder="https://..."
+                  value={externalUrl}
+                  onChange={(e) => setExternalUrl(e.target.value)}
+                  className="w-full bg-bg border border-border rounded-xl p-2.5 text-text"
+                />
               </div>
 
-              <div>
-                <label className="block font-semibold mb-1">Upload Custom Thumbnail Image</label>
-                <input type="file" accept="image/*" onChange={(e) => setThumbnailFile(e.target.files[0])} className="w-full bg-bg border border-border rounded-xl p-2 text-text" />
-              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isFeatured}
+                  onChange={(e) => setIsFeatured(e.target.checked)}
+                />
+                <span className="font-semibold text-text">عرض في قسم الفيديوهات المميزة</span>
+              </label>
 
-              <button type="submit" className="w-full py-3 rounded-xl bg-accent text-white font-bold hover:opacity-90">
-                Save Video
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-primary text-white font-bold hover:opacity-95"
+              >
+                حفظ التغييرات
               </button>
             </form>
           </div>

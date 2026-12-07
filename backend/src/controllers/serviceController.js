@@ -26,7 +26,9 @@ async function getAllServicesAdmin(req, res) {
 
 async function createService(req, res) {
   try {
-    const { titleEn, titleTr, descriptionEn, descriptionTr, icon, order, isVisible } = req.body;
+    const { titleAr, titleEn, titleTr, descriptionAr, descriptionEn, descriptionTr, icon, order, isVisible } = req.body;
+    const finalTitle = titleAr || titleEn || titleTr || 'خدمة جديدة';
+    const finalDesc = descriptionAr || descriptionEn || descriptionTr || '';
 
     let image = req.body.image || null;
     if (req.file) {
@@ -35,13 +37,15 @@ async function createService(req, res) {
 
     const service = await prisma.service.create({
       data: {
-        titleEn,
-        titleTr,
-        descriptionEn,
-        descriptionTr,
+        titleAr: titleAr || finalTitle,
+        titleEn: titleEn || finalTitle,
+        titleTr: titleTr || finalTitle,
+        descriptionAr: descriptionAr || finalDesc,
+        descriptionEn: descriptionEn || finalDesc,
+        descriptionTr: descriptionTr || finalDesc,
         icon: icon || 'Code',
         image,
-        order: order ? parseInt(order) : 0,
+        order: order ? parseInt(order, 10) : 0,
         isVisible: isVisible === undefined ? true : isVisible === 'true' || isVisible === true,
       },
     });

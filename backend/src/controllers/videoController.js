@@ -99,14 +99,17 @@ async function createVideo(req, res) {
       return res.status(400).json({ message: 'Please provide either a video file upload or an external video URL.' });
     }
 
+    const finalTitle = titleAr || titleEn || titleTr || 'فيديو جديد';
+    const finalDesc = descriptionAr || descriptionEn || descriptionTr || '';
+
     const video = await prisma.video.create({
       data: {
-        titleEn,
-        titleTr,
-        titleAr: titleAr || null,
-        descriptionEn,
-        descriptionTr,
-        descriptionAr: descriptionAr || null,
+        titleEn: titleEn || finalTitle,
+        titleTr: titleTr || finalTitle,
+        titleAr: titleAr || finalTitle,
+        descriptionEn: descriptionEn || finalDesc,
+        descriptionTr: descriptionTr || finalDesc,
+        descriptionAr: descriptionAr || finalDesc,
         classification: classification || 'short',
         category: category || 'Motion Graphics',
         subCategory: subCategory || null,

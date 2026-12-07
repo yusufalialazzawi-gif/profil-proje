@@ -29,26 +29,36 @@ async function createSkill(req, res) {
     const { name, icon, proficiency, category, order } = req.body;
     const skill = await prisma.skill.create({
       data: {
-        name,
+        name: (name || 'مهارة جديدة').trim(),
         icon: icon || 'Code',
-        proficiency: parseInt(proficiency || 80),
+        proficiency: Math.min(100, Math.max(0, parseInt(proficiency ?? 80, 10) || 80)),
         category: category || 'Frontend',
-        order: parseInt(order || 0),
+        order: parseInt(order ?? 0, 10) || 0,
       },
     });
     res.status(201).json(skill);
   } catch (error) {
-    res.status(500).json({ message: 'Error creating skill.' });
+    res.status(500).json({ message: 'Error creating skill.', error: error.message });
   }
 }
 
 async function updateSkill(req, res) {
   try {
     const { id } = req.params;
-    const updated = await prisma.skill.update({ where: { id }, data: req.body });
+    const data = {};
+    if (req.body.name !== undefined) data.name = String(req.body.name).trim();
+    if (req.body.category !== undefined) data.category = req.body.category;
+    if (req.body.icon !== undefined) data.icon = req.body.icon;
+    if (req.body.proficiency !== undefined) {
+      data.proficiency = Math.min(100, Math.max(0, parseInt(req.body.proficiency, 10) || 0));
+    }
+    if (req.body.order !== undefined) data.order = parseInt(req.body.order, 10) || 0;
+    if (req.body.isVisible !== undefined) data.isVisible = Boolean(req.body.isVisible);
+
+    const updated = await prisma.skill.update({ where: { id }, data });
     res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: 'Error updating skill.' });
+    res.status(500).json({ message: 'Error updating skill.', error: error.message });
   }
 }
 
@@ -75,20 +85,49 @@ async function getResumeData(req, res) {
 
 async function createExperience(req, res) {
   try {
-    const exp = await prisma.experience.create({ data: req.body });
+    const title = req.body.jobTitleAr || req.body.jobTitleEn || req.body.jobTitleTr || 'خبرة عملية';
+    const desc = req.body.descriptionAr || req.body.descriptionEn || req.body.descriptionTr || '';
+    const exp = await prisma.experience.create({
+      data: {
+        company: req.body.company || '',
+        jobTitleEn: req.body.jobTitleEn || title,
+        jobTitleTr: req.body.jobTitleTr || title,
+        startDate: req.body.startDate || '',
+        endDate: req.body.endDate || null,
+        isCurrent: Boolean(req.body.isCurrent),
+        descriptionEn: req.body.descriptionEn || desc,
+        descriptionTr: req.body.descriptionTr || desc,
+        order: parseInt(req.body.order ?? 0, 10) || 0,
+      },
+    });
     res.status(201).json(exp);
   } catch (error) {
-    res.status(500).json({ message: 'Error creating experience record.' });
+    res.status(500).json({ message: 'Error creating experience record.', error: error.message });
   }
 }
 
 async function updateExperience(req, res) {
   try {
     const { id } = req.params;
-    const updated = await prisma.experience.update({ where: { id }, data: req.body });
+    const data = {};
+    if (req.body.company !== undefined) data.company = req.body.company;
+    if (req.body.jobTitleAr !== undefined || req.body.jobTitleEn !== undefined) {
+      const title = req.body.jobTitleAr || req.body.jobTitleEn;
+      data.jobTitleEn = req.body.jobTitleEn || title;
+      data.jobTitleTr = req.body.jobTitleTr || title;
+    }
+    if (req.body.startDate !== undefined) data.startDate = req.body.startDate;
+    if (req.body.endDate !== undefined) data.endDate = req.body.endDate || null;
+    if (req.body.isCurrent !== undefined) data.isCurrent = Boolean(req.body.isCurrent);
+    if (req.body.descriptionAr !== undefined || req.body.descriptionEn !== undefined) {
+      const desc = req.body.descriptionAr ?? req.body.descriptionEn ?? '';
+      data.descriptionEn = req.body.descriptionEn ?? desc;
+      data.descriptionTr = req.body.descriptionTr ?? desc;
+    }
+    const updated = await prisma.experience.update({ where: { id }, data });
     res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: 'Error updating experience.' });
+    res.status(500).json({ message: 'Error updating experience.', error: error.message });
   }
 }
 
@@ -104,20 +143,47 @@ async function deleteExperience(req, res) {
 
 async function createEducation(req, res) {
   try {
-    const edu = await prisma.education.create({ data: req.body });
+    const deg = req.body.degreeAr || req.body.degreeEn || req.body.degreeTr || 'مؤهل تعليمي';
+    const desc = req.body.descriptionAr || req.body.descriptionEn || req.body.descriptionTr || '';
+    const edu = await prisma.education.create({
+      data: {
+        institution: req.body.institution || '',
+        degreeEn: req.body.degreeEn || deg,
+        degreeTr: req.body.degreeTr || deg,
+        startDate: req.body.startDate || '',
+        endDate: req.body.endDate || null,
+        descriptionEn: req.body.descriptionEn || desc,
+        descriptionTr: req.body.descriptionTr || desc,
+        order: parseInt(req.body.order ?? 0, 10) || 0,
+      },
+    });
     res.status(201).json(edu);
   } catch (error) {
-    res.status(500).json({ message: 'Error creating education record.' });
+    res.status(500).json({ message: 'Error creating education record.', error: error.message });
   }
 }
 
 async function updateEducation(req, res) {
   try {
     const { id } = req.params;
-    const updated = await prisma.education.update({ where: { id }, data: req.body });
+    const data = {};
+    if (req.body.institution !== undefined) data.institution = req.body.institution;
+    if (req.body.degreeAr !== undefined || req.body.degreeEn !== undefined) {
+      const deg = req.body.degreeAr || req.body.degreeEn;
+      data.degreeEn = req.body.degreeEn || deg;
+      data.degreeTr = req.body.degreeTr || deg;
+    }
+    if (req.body.startDate !== undefined) data.startDate = req.body.startDate;
+    if (req.body.endDate !== undefined) data.endDate = req.body.endDate || null;
+    if (req.body.descriptionAr !== undefined || req.body.descriptionEn !== undefined) {
+      const desc = req.body.descriptionAr ?? req.body.descriptionEn ?? '';
+      data.descriptionEn = req.body.descriptionEn ?? desc;
+      data.descriptionTr = req.body.descriptionTr ?? desc;
+    }
+    const updated = await prisma.education.update({ where: { id }, data });
     res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: 'Error updating education.' });
+    res.status(500).json({ message: 'Error updating education.', error: error.message });
   }
 }
 
@@ -155,7 +221,9 @@ async function getAllCertificatesAdmin(req, res) {
 
 async function createCertificate(req, res) {
   try {
-    const { titleEn, titleTr, organization, issueDate, descriptionEn, descriptionTr, verifyUrl } = req.body;
+    const { titleAr, titleEn, titleTr, organization, issueDate, descriptionAr, descriptionEn, descriptionTr, verifyUrl } = req.body;
+    const title = titleAr || titleEn || titleTr || 'شهادة';
+    const desc = descriptionAr || descriptionEn || descriptionTr || '';
     let imageUrl = null;
     let pdfUrl = null;
 
@@ -170,13 +238,13 @@ async function createCertificate(req, res) {
 
     const certificate = await prisma.certificate.create({
       data: {
-        titleEn,
-        titleTr,
-        organization,
-        issueDate,
-        descriptionEn,
-        descriptionTr,
-        verifyUrl,
+        titleEn: titleEn || title,
+        titleTr: titleTr || title,
+        organization: organization || '',
+        issueDate: issueDate || '',
+        descriptionEn: descriptionEn || desc,
+        descriptionTr: descriptionTr || desc,
+        verifyUrl: verifyUrl || null,
         imageUrl,
         pdfUrl,
       },
@@ -184,6 +252,38 @@ async function createCertificate(req, res) {
     res.status(201).json(certificate);
   } catch (error) {
     res.status(500).json({ message: 'Error creating certificate.', error: error.message });
+  }
+}
+
+async function updateCertificate(req, res) {
+  try {
+    const { id } = req.params;
+    const data = {};
+    if (req.body.titleAr !== undefined || req.body.titleEn !== undefined) {
+      const title = req.body.titleAr || req.body.titleEn;
+      data.titleEn = req.body.titleEn || title;
+      data.titleTr = req.body.titleTr || title;
+    }
+    if (req.body.organization !== undefined) data.organization = req.body.organization;
+    if (req.body.issueDate !== undefined) data.issueDate = req.body.issueDate;
+    if (req.body.verifyUrl !== undefined) data.verifyUrl = req.body.verifyUrl || null;
+    if (req.body.descriptionAr !== undefined || req.body.descriptionEn !== undefined) {
+      const desc = req.body.descriptionAr ?? req.body.descriptionEn ?? '';
+      data.descriptionEn = req.body.descriptionEn ?? desc;
+      data.descriptionTr = req.body.descriptionTr ?? desc;
+    }
+    if (req.files) {
+      if (req.files.imageFile && req.files.imageFile[0]) {
+        data.imageUrl = `/uploads/images/${req.files.imageFile[0].filename}`;
+      }
+      if (req.files.pdfFile && req.files.pdfFile[0]) {
+        data.pdfUrl = `/uploads/documents/${req.files.pdfFile[0].filename}`;
+      }
+    }
+    const updated = await prisma.certificate.update({ where: { id }, data });
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: 'Error updating certificate.', error: error.message });
   }
 }
 
@@ -300,6 +400,7 @@ module.exports = {
   getCertificates,
   getAllCertificatesAdmin,
   createCertificate,
+  updateCertificate,
   deleteCertificate,
   getGalleryItems,
   createGalleryItem,

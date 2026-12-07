@@ -79,8 +79,10 @@ async function getAllProjectsAdmin(req, res) {
 async function createProject(req, res) {
   try {
     const {
+      titleAr,
       titleEn,
       titleTr,
+      descriptionAr,
       descriptionEn,
       descriptionTr,
       category,
@@ -93,6 +95,9 @@ async function createProject(req, res) {
       order,
       isVisible,
     } = req.body;
+
+    const finalTitle = titleAr || titleEn || titleTr || 'مشروع جديد';
+    const finalDesc = descriptionAr || descriptionEn || descriptionTr || '';
 
     let featuredImage = req.body.featuredImage || '/uploads/images/default-project.jpg';
     if (req.files && req.files.featuredImage && req.files.featuredImage[0]) {
@@ -128,10 +133,12 @@ async function createProject(req, res) {
 
     const project = await prisma.project.create({
       data: {
-        titleEn,
-        titleTr,
-        descriptionEn,
-        descriptionTr,
+        titleAr: titleAr || finalTitle,
+        titleEn: titleEn || finalTitle,
+        titleTr: titleTr || finalTitle,
+        descriptionAr: descriptionAr || finalDesc,
+        descriptionEn: descriptionEn || finalDesc,
+        descriptionTr: descriptionTr || finalDesc,
         category: category || 'Full-Stack',
         featuredImage,
         additionalImages: JSON.stringify(additionalImages),

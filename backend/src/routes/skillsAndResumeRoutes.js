@@ -32,6 +32,13 @@ router.post(
   upload.fields([{ name: 'imageFile', maxCount: 1 }, { name: 'pdfFile', maxCount: 1 }]),
   controller.createCertificate
 );
+router.put(
+  '/certificates/admin/:id',
+  authenticateToken,
+  authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EDITOR'),
+  upload.fields([{ name: 'imageFile', maxCount: 1 }, { name: 'pdfFile', maxCount: 1 }]),
+  controller.updateCertificate
+);
 router.delete('/certificates/admin/:id', authenticateToken, authorizeRoles('SUPER_ADMIN', 'ADMIN', 'EDITOR'), controller.deleteCertificate);
 
 // Gallery

@@ -1,28 +1,23 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Save, CheckCircle, Eye, EyeOff, MoveUp, MoveDown } from 'lucide-react';
-import { LanguageContext } from '../../contexts/LanguageContext';
 import API from '../../services/api';
 
 export default function ContentEditor() {
-  const { siteSettings, setSiteSettings } = useContext(LanguageContext);
-
   const [hero, setHero] = useState({
+    nameAr: 'سيف',
     name: 'Sayif',
-    titleEn: 'Full-Stack Developer & Video Editor',
-    titleTr: 'Full-Stack Geliştirici & Video Editörü',
-    bioEn: '',
-    bioTr: '',
-    profileImage: '',
+    titleAr: '',
+    bioAr: '',
     programmingStartYear: '2025',
+    profileImage: '/profile.webp',
   });
 
   const [about, setAbout] = useState({
-    titleEn: '',
-    titleTr: '',
-    subtitleEn: '',
-    subtitleTr: '',
-    bioEn: '',
-    bioTr: '',
+    titleAr: '',
+    subtitleAr: '',
+    bioAr: '',
+    approachAr: '',
+    goalsAr: '',
   });
 
   const [sections, setSections] = useState([]);
@@ -30,21 +25,28 @@ export default function ContentEditor() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    API.get('/content/settings').then((res) => {
-      const data = res.data;
-      if (data.hero_content) setHero((prev) => ({ ...prev, ...data.hero_content }));
-      if (data.about_content) setAbout((prev) => ({ ...prev, ...data.about_content }));
-      if (data.section_config) setSections(data.section_config);
-    }).catch(() => {});
+    API.get('/content/settings')
+      .then((res) => {
+        const data = res.data;
+        if (data.hero_content) setHero((prev) => ({ ...prev, ...data.hero_content }));
+        if (data.about_content) setAbout((prev) => ({ ...prev, ...data.about_content }));
+        if (data.section_config) setSections(data.section_config);
+      })
+      .catch(() => {});
   }, []);
+
+  const flashMsg = (text) => {
+    setMsg(text);
+    setTimeout(() => setMsg(''), 3500);
+  };
 
   const handleSaveHero = async () => {
     setLoading(true);
     try {
       await API.put('/content/settings/hero_content', { value: hero });
-      setMsg('Hero content updated successfully!');
-    } catch (e) {
-      alert('Error updating hero content.');
+      flashMsg('تم حفظ نصوص القسم الرئيسي بنجاح.');
+    } catch {
+      alert('حدث خطأ أثناء حفظ القسم الرئيسي.');
     } finally {
       setLoading(false);
     }
@@ -54,9 +56,9 @@ export default function ContentEditor() {
     setLoading(true);
     try {
       await API.put('/content/settings/about_content', { value: about });
-      setMsg('About content updated successfully!');
-    } catch (e) {
-      alert('Error updating about content.');
+      flashMsg('تم حفظ نصوص صفحة "عني" بنجاح.');
+    } catch {
+      alert('حدث خطأ أثناء حفظ صفحة عني.');
     } finally {
       setLoading(false);
     }
@@ -66,9 +68,9 @@ export default function ContentEditor() {
     setLoading(true);
     try {
       await API.put('/content/settings/section_config', { value: sections });
-      setMsg('Section order and visibility saved!');
-    } catch (e) {
-      alert('Error updating section config.');
+      flashMsg('تم حفظ ترتيب وظهور الأقسام بنجاح.');
+    } catch {
+      alert('حدث خطأ أثناء حفظ الأقسام.');
     } finally {
       setLoading(false);
     }
@@ -87,169 +89,144 @@ export default function ContentEditor() {
     const temp = updated[index];
     updated[index] = updated[targetIdx];
     updated[targetIdx] = temp;
-    
-    // Update order numbers
     updated.forEach((s, idx) => (s.order = idx + 1));
     setSections(updated);
   };
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div dir="rtl" className="max-w-4xl space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold text-text">Global Content & Text Editor</h1>
-        <p className="text-xs text-textSecondary">Edit all texts, bio details, section order and visibility without changing code</p>
+        <h1 className="text-2xl font-extrabold text-text">محرر محتوى الموقع</h1>
+        <p className="text-xs text-textSecondary mt-1">
+          عدّل النصوص العربية وترتيب الأقسام مباشرة — يمكنك تعديل أي حقل تريده فقط
+        </p>
       </div>
 
       {msg && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-medium flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold flex items-center gap-2">
           <CheckCircle className="w-4 h-4" />
           <span>{msg}</span>
         </div>
       )}
 
-      {/* Hero Content Form */}
+      {/* Hero Content Form (Arabic only) */}
       <div className="p-6 rounded-2xl bg-card border border-border space-y-4 shadow-sm">
-        <h3 className="font-bold text-text text-base">Hero Section Texts</h3>
+        <h3 className="font-bold text-text text-base">القسم الرئيسي (الواجهة الأولى)</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-semibold text-textSecondary mb-1">Name</label>
+            <label className="block font-semibold text-textSecondary mb-1">الاسم</label>
             <input
               type="text"
-              value={hero.name}
-              onChange={(e) => setHero({ ...hero, name: e.target.value })}
+              value={hero.nameAr || ''}
+              onChange={(e) => setHero({ ...hero, nameAr: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-textSecondary mb-1">Programming Start Year</label>
+            <label className="block font-semibold text-textSecondary mb-1">سنة البداية</label>
             <input
               type="text"
-              value={hero.programmingStartYear}
+              value={hero.programmingStartYear || ''}
               onChange={(e) => setHero({ ...hero, programmingStartYear: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
 
-          <div>
-            <label className="block font-semibold text-textSecondary mb-1">Title (English)</label>
+          <div className="sm:col-span-2">
+            <label className="block font-semibold text-textSecondary mb-1">المسمى الوظيفي / العنوان</label>
             <input
               type="text"
-              value={hero.titleEn}
-              onChange={(e) => setHero({ ...hero, titleEn: e.target.value })}
-              className="w-full bg-bg border border-border rounded-xl p-3 text-text"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-textSecondary mb-1">Title (Turkish)</label>
-            <input
-              type="text"
-              value={hero.titleTr}
-              onChange={(e) => setHero({ ...hero, titleTr: e.target.value })}
+              value={hero.titleAr || ''}
+              onChange={(e) => setHero({ ...hero, titleAr: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block font-semibold text-textSecondary mb-1">Bio (English)</label>
+            <label className="block font-semibold text-textSecondary mb-1">النبذة التعريفية</label>
             <textarea
               rows={3}
-              value={hero.bioEn}
-              onChange={(e) => setHero({ ...hero, bioEn: e.target.value })}
-              className="w-full bg-bg border border-border rounded-xl p-3 text-text"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block font-semibold text-textSecondary mb-1">Bio (Turkish)</label>
-            <textarea
-              rows={3}
-              value={hero.bioTr}
-              onChange={(e) => setHero({ ...hero, bioTr: e.target.value })}
+              value={hero.bioAr || ''}
+              onChange={(e) => setHero({ ...hero, bioAr: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
         </div>
 
         <button
+          type="button"
           onClick={handleSaveHero}
           disabled={loading}
-          className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center space-x-2"
+          className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-95 flex items-center gap-2"
         >
           <Save className="w-4 h-4" />
-          <span>Save Hero Content</span>
+          <span>حفظ القسم الرئيسي</span>
         </button>
       </div>
 
-      {/* About Section Form */}
+      {/* About Section Form (Arabic only) */}
       <div className="p-6 rounded-2xl bg-card border border-border space-y-4 shadow-sm">
-        <h3 className="font-bold text-text text-base">About Section Texts</h3>
+        <h3 className="font-bold text-text text-base">صفحة "نبذة عني"</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-semibold text-textSecondary mb-1">Title (English)</label>
+            <label className="block font-semibold text-textSecondary mb-1">العنوان</label>
             <input
               type="text"
-              value={about.titleEn}
-              onChange={(e) => setAbout({ ...about, titleEn: e.target.value })}
+              value={about.titleAr || ''}
+              onChange={(e) => setAbout({ ...about, titleAr: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
           <div>
-            <label className="block font-semibold text-textSecondary mb-1">Title (Turkish)</label>
+            <label className="block font-semibold text-textSecondary mb-1">العنوان الفرعي</label>
             <input
               type="text"
-              value={about.titleTr}
-              onChange={(e) => setAbout({ ...about, titleTr: e.target.value })}
+              value={about.subtitleAr || ''}
+              onChange={(e) => setAbout({ ...about, subtitleAr: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block font-semibold text-textSecondary mb-1">Biography (English)</label>
+            <label className="block font-semibold text-textSecondary mb-1">السيرة والنبذة</label>
             <textarea
               rows={4}
-              value={about.bioEn}
-              onChange={(e) => setAbout({ ...about, bioEn: e.target.value })}
-              className="w-full bg-bg border border-border rounded-xl p-3 text-text"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block font-semibold text-textSecondary mb-1">Biography (Turkish)</label>
-            <textarea
-              rows={4}
-              value={about.bioTr}
-              onChange={(e) => setAbout({ ...about, bioTr: e.target.value })}
+              value={about.bioAr || ''}
+              onChange={(e) => setAbout({ ...about, bioAr: e.target.value })}
               className="w-full bg-bg border border-border rounded-xl p-3 text-text"
             />
           </div>
         </div>
 
         <button
+          type="button"
           onClick={handleSaveAbout}
           disabled={loading}
-          className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center space-x-2"
+          className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-95 flex items-center gap-2"
         >
           <Save className="w-4 h-4" />
-          <span>Save About Content</span>
+          <span>حفظ صفحة عني</span>
         </button>
       </div>
 
       {/* Section Order & Visibility Controls */}
       <div className="p-6 rounded-2xl bg-card border border-border space-y-4 shadow-sm">
-        <h3 className="font-bold text-text text-base">Homepage & Navbar Section Manager</h3>
-        <p className="text-xs text-textSecondary">Show/Hide or Reorder website sections</p>
+        <h3 className="font-bold text-text text-base">ترتيب وظهور أقسام الموقع</h3>
 
         <div className="space-y-2 text-xs">
           {sections.map((sec, idx) => (
-            <div key={sec.id} className="p-3.5 rounded-xl bg-bg border border-border flex items-center justify-between">
-              <span className="font-bold text-text">{sec.nameEn} ({sec.nameTr})</span>
+            <div
+              key={sec.id}
+              className="p-3.5 rounded-xl bg-bg border border-border flex items-center justify-between"
+            >
+              <span className="font-bold text-text">{sec.nameAr || sec.nameEn}</span>
 
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => moveSection(idx, -1)}
                   disabled={idx === 0}
                   className="p-1.5 rounded-lg bg-surface border border-border text-textSecondary hover:text-text disabled:opacity-40"
@@ -257,6 +234,7 @@ export default function ContentEditor() {
                   <MoveUp className="w-3.5 h-3.5" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => moveSection(idx, 1)}
                   disabled={idx === sections.length - 1}
                   className="p-1.5 rounded-lg bg-surface border border-border text-textSecondary hover:text-text disabled:opacity-40"
@@ -264,13 +242,16 @@ export default function ContentEditor() {
                   <MoveDown className="w-3.5 h-3.5" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => toggleSectionVisibility(idx)}
-                  className={`p-1.5 rounded-lg border flex items-center space-x-1 ${
-                    sec.isVisible ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30' : 'bg-red-500/10 text-red-500 border-red-500/30'
+                  className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 ${
+                    sec.isVisible
+                      ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                      : 'bg-rose-500/10 text-rose-500 border-rose-500/30'
                   }`}
                 >
                   {sec.isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  <span>{sec.isVisible ? 'Visible' : 'Hidden'}</span>
+                  <span>{sec.isVisible ? 'ظاهر' : 'مخفي'}</span>
                 </button>
               </div>
             </div>
@@ -278,15 +259,15 @@ export default function ContentEditor() {
         </div>
 
         <button
+          type="button"
           onClick={handleSaveSections}
           disabled={loading}
-          className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-90 transition-opacity flex items-center space-x-2"
+          className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:opacity-95 flex items-center gap-2"
         >
           <Save className="w-4 h-4" />
-          <span>Save Section Configuration</span>
+          <span>حفظ إعدادات الأقسام</span>
         </button>
       </div>
-
     </div>
   );
 }
