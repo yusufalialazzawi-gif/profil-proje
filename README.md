@@ -1,124 +1,71 @@
-# Production-Ready Full-Stack Portfolio & Client Management Platform for "Sayif"
+# Sayif — Full-Stack Portfolio & 60fps Video Showcase Platform
 
-Official portfolio website and client management platform for **Sayif — Full-Stack Developer & Video Editor** (started programming in 2025).
-
-## Tech Architecture
-
-### Frontend
-- **Framework:** React.js (Vite Single Page Application)
-- **Routing:** React Router v6
-- **Styling:** Tailwind CSS + Vanilla CSS custom design system with dynamic CSS root variables for Light and Dark modes
-- **Icons:** Lucide React
-- **Real-Time:** Socket.IO Client for online messenger & instant notifications
-- **Analytics Charts:** Recharts
-
-### Backend
-- **Server:** Node.js + Express.js REST API
-- **Real-Time:** Socket.IO WebSocket Server
-- **Database ORM:** Prisma ORM (Configured with SQLite for instant zero-config local running; 100% compatible with PostgreSQL)
-- **Authentication:** JWT Access & Refresh Tokens + HttpOnly Secure Cookies + Role-Based Access Control (`SUPER_ADMIN`, `ADMIN`, `EDITOR`, `SUPPORT`, `CLIENT`)
-- **File Uploads:** Multer direct device file upload system to backend `/uploads` (images, videos, PDFs, CVs, certificates, attachments)
-- **Email Notifications:** Nodemailer SMTP integration
-- **System Backups:** Full ZIP backup generator (database + uploaded media files)
+> Production-ready, trilingual (**Arabic RTL · English · Turkish**) full-stack portfolio, 60fps music-free video showcase, and client management platform built with React, Vite, Tailwind CSS, Node.js, Express, Socket.IO, and Prisma.
 
 ---
 
-## Folder Structure
+## Key Highlights
+
+- **Trilingual Experience (`AR / EN / TR`):** Native RTL Arabic default with instant switching to English and Turkish (`LTR`), powered by a centralized dictionary and database-backed content.
+- **High-Performance Video Showcase (`/videos`):**
+  - **Custom Data Structures:** `VideoIndexMap` ($O(1)$ ID/URL lookup), `VideoFavoritesSet` ($O(1)$ duplicate-safe favorites), `PlaylistQueue` (head-pointer FIFO queue with amortized compaction), and `CategoryTree` (hierarchical parent/child filtering).
+  - **Algorithms:** Arabic-normalized relevance search, iterative bottom-up Merge Sort ($O(n \log n)$ guaranteed), `Set`-based duplicate detection ($O(n)$), and tag-intersection related-video recommendations.
+  - **Streaming & Media Performance:** HTTP `206 Partial Content` Range streaming, WebP thumbnails (`6–33 KB`), `loading="lazy"`, zero autoplay.
+- **Optimized Frontend Bundle:** Route-level `React.lazy` + `Suspense` code splitting and Vite `manualChunks` (`vendor-react`, `vendor-motion`, `vendor-icons`, `vendor-charts`), reducing the initial entry JS bundle from `1,114.81 kB` (`316.01 kB` gzip) down to `193.52 kB` (`64.08 kB` gzip) (**-82.6%**).
+- **Arabic-First Admin Portal (`/admin`):** Role-based access control, full create/edit/delete management with optional fields, Recharts analytics, live theme/content editors, and ZIP backups.
+- **Client Portal (`/client`):** Service requests with file uploads, stage timeline tracking, appointment booking, and real-time Socket.IO chat.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 18, Vite 5, React Router v6, Tailwind CSS, Framer Motion, Lucide React, Recharts |
+| **Backend** | Node.js, Express.js, Socket.IO, Prisma ORM (SQLite / PostgreSQL compatible), Multer, JWT |
+| **Media & Performance** | FFmpeg WebP thumbnails, HTTP Range video streaming, Route Code Splitting, `prefers-reduced-motion` |
+
+---
+
+## Project Structure
 
 ```text
-project-root/
+├── frontend/
+│   ├── public/                # Optimized WebP portraits & video thumbnails
+│   └── src/
+│       ├── algorithms/        # videoAlgorithms.js (search, mergeSort, recommendations, dedup)
+│       ├── dataStructures/    # VideoIndexMap, VideoFavoritesSet, PlaylistQueue, CategoryTree
+│       ├── hooks/             # useVideosPortfolio.js
+│       ├── components/        # HeroSection, Navbar, Footer, videos/*, ProjectCard, ChatWidget
+│       ├── pages/             # Public, Client, and Arabic Admin Portal pages
+│       └── utils/             # i18n.js (AR/EN/TR), videoFormatters.js
 │
-├── frontend/                 # React SPA frontend client
-│   ├── public/               # Favicon & assets
-│   ├── src/
-│   │   ├── components/       # HeroSection, Navbar, Footer, ProjectCard, VideoCard, ProjectTimeline, ChatWidget, AppointmentModal
-│   │   ├── contexts/         # AuthContext, ThemeContext, LanguageContext, SocketContext
-│   │   ├── pages/            # Public Portfolio pages (Home, About, Skills, Services, ServiceRequest, Projects, Videos, Gallery, Resume, Certificates, Testimonials, Blog, Contact, Legal)
-│   │   ├── pages/client/     # Client Dashboard, Request tracking, Active Project Timelines, Account Settings
-│   │   ├── pages/admin/      # Admin Overview, Content Editor, Theme Color Customizer, Projects, Videos, Services, Appointments, Chat, File Manager, Roles, Security Logs, Backups, Settings
-│   │   ├── services/         # Axios API client with JWT auto-refresh interceptor
-│   │   └── styles/           # Global design system & theme variable overrides
-│   └── package.json
+├── backend/
+│   ├── prisma/                # schema.prisma & seed.js
+│   └── src/                   # Express controllers, routes, middleware, Socket.IO & backup services
 │
-├── backend/                  # Node.js Express REST API & WebSockets server
-│   ├── src/
-│   │   ├── config/           # Database, JWT, Multer storage configs
-│   │   ├── controllers/      # Auth, Projects, Videos, Services, Requests, Appointments, Chat, Blog, Content, File Manager, Analytics, Backup, Logs
-│   │   ├── middleware/       # Auth JWT, Role Guard, File Validator, Central Error Handler
-│   │   ├── routes/           # RESTful API endpoints
-│   │   ├── services/         # Socket.IO handlers, Email SMTP, System Backup ZIP Service
-│   │   └── server.js         # HTTP & WebSockets Server entry point
-│   ├── prisma/               # Database schema & seed script (`seed.js`)
-│   ├── uploads/              # Local storage for direct device uploads
-│   └── test/                 # Automated test suite (`api.test.js`)
-│
-├── database/                 # PostgreSQL schema DDL & seeds
-│   └── schema.sql
-├── README.md
-└── .env.example
+└── database/                  # SQL schema reference
 ```
 
 ---
 
-## Features Checklist
+## Local Development
 
-- [x] **Public Portfolio:** Animated geometric hero (NO music/audio), About Sayif (started 2025), Skills breakdown, Services catalog, Projects showcase with detail pages, Videos portfolio (short & long classification with standard browser video player), Gallery lightbox, Certificates, Resume & CV downloads, Testimonials with star ratings, Blog in EN/TR with per-post SEO meta, Contact form + Quick social links.
-- [x] **Multilingual Support:** English (default) & Turkish with instant switcher and complete database-driven text customization.
-- [x] **Light/Dark Mode & Live Color Editor:** Smooth transitions with full live color palette controls (Primary, Secondary, Background, Card, Text) from Admin Dashboard.
-- [x] **Client Accounts & Dashboard:** JWT Auth (Access & Refresh tokens), Service request submission with file attachment, request status tracker with audit history, project stage timeline visualizer (Planning → Design → Dev → Testing → Review → Completed), direct real-time chat, appointment bookings, profile management.
-- [x] **Admin Dashboard:** Multi-role authorization (Super Admin, Admin, Editor, Support), visitor traffic analytics charts (Recharts), full text content editor, live theme editor, central Media File Manager, customizable service request pipeline statuses, live messenger, appointment approval & working hours availability manager, backup ZIP generator & restore, security & activity audit logs.
-- [x] **Direct File Uploads:** Upload images, videos, CV PDFs, and certificates directly from the device to `/uploads`.
-
----
-
-## Getting Started Locally
-
-### 1. Environment Setup
-Copy `.env.example` to `.env` in both `/backend` and `/frontend`:
-
-```bash
-# Backend .env
-PORT=5000
-NODE_ENV=development
-DATABASE_URL="file:./dev.db"
-JWT_SECRET="sayif_portfolio_jwt_secret_key_2025_prod_secure_99"
-JWT_REFRESH_SECRET="sayif_portfolio_jwt_refresh_secret_key_2025_prod_secure_99"
-FRONTEND_URL="http://localhost:5173"
-BACKEND_URL="http://localhost:5000"
-```
-
-### 2. Backend Setup & Seed
+### 1. Backend Setup
 ```bash
 cd backend
 npm install
-npm run prisma:generate
-npm run prisma:push
+npx prisma generate
+npx prisma db push
 npm run seed
 npm run dev
 ```
 
-### 3. Frontend Setup & Run
+### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Visit `http://localhost:5173` in your browser.
-
----
-
-## Initial Default Accounts
-
-| Role | Email | Password |
-|---|---|---|
-| **Super Admin** | `admin@sayif.dev` | `Admin123!` |
-| **Client** | `client@sayif.dev` | `Client123!` |
-
----
-
-## Running Automated Tests
-```bash
-cd backend
-npm test
-```
+Open `http://localhost:5173` in your browser.
