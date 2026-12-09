@@ -69,6 +69,8 @@ const VideoCard = memo(function VideoCard({
           <img
             src={video.thumbnailUrl}
             alt={title}
+            width={360}
+            height={560}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -196,6 +198,8 @@ const VideoCard = memo(function VideoCard({
           <img
             src={video.thumbnailUrl}
             alt={title}
+            width={360}
+            height={560}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

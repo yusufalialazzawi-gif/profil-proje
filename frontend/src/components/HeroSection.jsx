@@ -182,6 +182,10 @@ export default function HeroSection() {
                       e.currentTarget.src = '/profile.jpg';
                     }}
                     alt={displayName}
+                    width={400}
+                    height={500}
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                   />
 

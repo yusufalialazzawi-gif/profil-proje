@@ -71,6 +71,8 @@ export default function Navbar() {
                 e.currentTarget.src = '/profile.jpg';
               }}
               alt={brandName}
+              width={40}
+              height={40}
               className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
             />
           </div>

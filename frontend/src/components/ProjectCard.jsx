@@ -27,6 +27,8 @@ export default function ProjectCard({ project }) {
             'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=80'
           }
           alt={title}
+          width={600}
+          height={380}
           loading="lazy"
           decoding="async"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

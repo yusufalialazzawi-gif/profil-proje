@@ -32,6 +32,10 @@ export default function Footer() {
                   e.currentTarget.src = '/profile.jpg';
                 }}
                 alt={brandName}
+                width={40}
+                height={40}
+                loading="lazy"
+                decoding="async"
                 className="w-10 h-10 rounded-xl object-cover object-top border border-primary/30 shadow-sm"
               />
               <span className="font-extrabold text-xl text-text">{brandName}</span>

@@ -13,6 +13,7 @@
   --color-text: #0f172a;
   --color-text-secondary: #475569;
   --color-border: #e2e8f0;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --font-family: 'Cairo', 'IBM Plex Sans Arabic', 'Inter', 'Outfit', system-ui, sans-serif;
 }
 
@@ -91,5 +92,23 @@ html {
 
 body {
   font-family: var(--font-family);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

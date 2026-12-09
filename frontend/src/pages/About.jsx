@@ -93,6 +93,9 @@ export default function About() {
                   e.currentTarget.src = '/profile.jpg';
                 }}
                 alt={displayName}
+                width={400}
+                height={500}
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
             </div>
